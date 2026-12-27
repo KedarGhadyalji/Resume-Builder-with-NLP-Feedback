@@ -10,7 +10,8 @@ const { default: Resume } = await import("../models/Resume.js");
 const { getImageKit } = await import("../configs/imageKit.js");
 
 const png = Buffer.from("tiny");
-const tmpFiles = () => new Set(fs.readdirSync(os.tmpdir()));
+// Count only multer's own temp files (32 hex characters): other test files use the temp folder in parallel.
+const tmpFiles = () => new Set(fs.readdirSync(os.tmpdir()).filter((f) => /^[0-9a-f]{32}$/.test(f)));
 const settle = () => new Promise((r) => setTimeout(r, 150));
 const send = (file, type = "image/png") =>
   request(app).put("/api/resumes/update").set(authHeader())
