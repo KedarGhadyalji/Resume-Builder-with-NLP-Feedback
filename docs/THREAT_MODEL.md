@@ -24,7 +24,7 @@ From a reading of the source code. No penetration test has been done.
 |---|---|---|---|---|
 | S-01 | High | A stolen token works for 7 days | Yes | 15-minute access token, rotating refresh token |
 | S-02 | High | No server-side logout or revocation | Yes | Stored sessions and a logout route |
-| S-03 | High | A forgotten password cannot be recovered | Yes | Two security questions, per-account lockout |
+| S-03 | High | A forgotten password cannot be recovered | Fixed in the API | Two security questions, per-account lockout. Screens still to come |
 | S-04 | Medium | Login timing reveals whether an email is registered | Yes | Run a password comparison for unknown emails too |
 | S-05 | Medium | A resume image can be any URL (tracking pixel) | Yes | Allow only the image host |
 | S-06 | Medium | The frontend sends no security headers | Yes | CSP, HSTS, framing and referrer headers |
@@ -38,12 +38,14 @@ From a reading of the source code. No penetration test has been done.
 ## Controls
 | Class | Controls |
 |---|---|
-| Mandatory | S-01 to S-06 |
+| Mandatory | S-01 to S-06 (S-03: API done) |
 | Recommended | S-07 to S-11 |
 | Not applicable | Email verification and email reset (no email service), CSRF tokens (tokens are sent in a header, not a cookie; revisit if cookies are added), card data rules (no payments) |
 
 ## Residual risks
 - Security answers can be guessed or researched. This is weaker than email or recovery codes.
+- Someone who knows an email can lock that account's recovery for 15 minutes at a time.
+- Accounts without security questions cannot recover until they set them.
 - Short tokens do not stop a script injection (XSS) from acting while the page is open.
 - Rate limits are kept in memory and reset on restart.
 
