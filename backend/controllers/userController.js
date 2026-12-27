@@ -2,27 +2,30 @@ import User from "../models/user.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import Resume from "../models/Resume.js";
+import { hashAnswers } from "../utils/securityQuestions.js";
 import { conflict, notFound, unauthorized } from "../utils/AppError.js";
 
 // Errors are thrown as AppError (or bubble up from Mongoose) and formatted by middlewares/errorHandler.js.
 // Express 5 forwards rejected promises from async handlers, so no try/catch is needed here.
 
-const generateToken = (userId) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET, {
+const generateToken = (user) =>
+  jwt.sign({ userId: user._id, tv: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
     algorithm: "HS256",
     expiresIn: "7d",
   });
 
 // POST: /api/users/register
 export const registerUser = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, securityQuestions } = req.body;
 
   if (await User.findOne({ email })) throw conflict("User already exists");
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const newUser = await User.create({ name, email, password: hashedPassword });
+  const newUser = await User.create({ name, email, password: hashedPassword,
+    ...(securityQuestions && { securityQuestions: await hashAnswers(securityQuestions) }),
+  });
 
-  const token = generateToken(newUser._id);
+  const token = generateToken(newUser);
   newUser.password = undefined;
 
   return res.status(201).json({
@@ -41,7 +44,7 @@ export const loginUser = async (req, res) => {
     throw unauthorized("Invalid email or password");
   }
 
-  const token = generateToken(user._id);
+  const token = generateToken(user);
   user.password = undefined;
 
   return res.status(200).json({ message: "Login successful", token, user });
