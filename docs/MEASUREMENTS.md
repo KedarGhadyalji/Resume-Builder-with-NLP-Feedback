@@ -35,12 +35,12 @@ Run on 2026-12-21.
 
 | Suite | Result |
 |---|---|
-| Server (Jest + Supertest), 8 files, including the 2 live end-to-end tests against the real Python analyzer | 167 passed, 0 failed |
+| Backend (Jest + Supertest), 8 files, including the 2 live end-to-end tests against the real Python analyzer | 167 passed, 0 failed |
 | Analyzer (pytest), every analyzer test runs in both spaCy and lite mode | 116 passed, 0 failed |
-| Client `eslint .` | 0 errors, 3 warnings (react-hooks/exhaustive-deps; the original project had 4) |
-| Client `vite build` | succeeds |
+| Frontend `eslint .` | 0 errors, 3 warnings (react-hooks/exhaustive-deps; the original project had 4) |
+| Frontend `vite build` | succeeds |
 
-Server and client commands were also run from a clean `npm ci`, and the analyzer from a fresh virtual environment built from `requirements-dev.txt` (`pip check`: no broken requirements).
+Backend and frontend commands were also run from a clean `npm ci`, and the analyzer from a fresh virtual environment built from `requirements-dev.txt` (`pip check`: no broken requirements).
 
 ### What the automated tests don't cover
 

@@ -12,7 +12,7 @@ flowchart LR
 
 The three pieces deploy independently. The only coupling is configuration: the frontend needs the API's URL (`VITE_BASE_URL`), the API needs the frontend's origin (`CORS_ORIGINS`) and the analyzer's URL and shared key.
 
-> `render.yaml` and `client/vercel.json` are provided as starting points. `render.yaml` follows Render's documented blueprint format but **has not been validated against Render**; review it in the dashboard, or create the services manually with the same settings. Nothing in this repository has been deployed.
+> `render.yaml` and `frontend/vercel.json` are provided as starting points. `render.yaml` follows Render's documented blueprint format but **has not been validated against Render**; review it in the dashboard, or create the services manually with the same settings. Nothing in this repository has been deployed.
 
 ## 1. MongoDB Atlas
 
@@ -34,7 +34,7 @@ Environment: `ANALYZER_API_KEY` (a long random value; the same one goes to the A
 
 | Setting | Value |
 |---|---|
-| Root directory | `server` |
+| Root directory | `backend` |
 | Build command | `npm ci` |
 | Start command | `node server.js` |
 | Health check path | `/health` (200 only while the database is connected) |
@@ -60,7 +60,7 @@ Rate limits identify clients by IP. Behind Render's proxy the app must be told h
 
 ## 4. Frontend (Vercel)
 
-Import the repo with **Root Directory `client`**; framework preset Vite. Set `VITE_BASE_URL` to the API's URL (no trailing slash). `client/vercel.json` rewrites every path to `index.html`, which the app needs because it uses client-side routes (`/app/builder/:id`, `/view/:id`). Without it a refresh on those pages returns 404. After deploying, add the Vercel URL to the API's `CORS_ORIGINS`.
+Import the repo with **Root Directory `frontend`**; framework preset Vite. Set `VITE_BASE_URL` to the API's URL (no trailing slash). `frontend/vercel.json` rewrites every path to `index.html`, which the app needs because it uses client-side routes (`/app/builder/:id`, `/view/:id`). Without it a refresh on those pages returns 404. After deploying, add the Vercel URL to the API's `CORS_ORIGINS`.
 
 ## Service-to-service security
 

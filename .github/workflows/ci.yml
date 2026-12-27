@@ -10,24 +10,24 @@ permissions:
 
 jobs:
   node:
-    name: API tests (Jest) and client lint/build
+    name: Backend tests (Jest) and frontend lint/build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22 # server/package.json requires >= 20.19 (Mongoose 9)
+          node-version: 22 # backend/package.json requires >= 20.19 (Mongoose 9)
           cache: npm
           cache-dependency-path: |
-            server/package-lock.json
-            client/package-lock.json
-      - name: Server tests
-        working-directory: server
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Backend tests
+        working-directory: backend
         run: |
           npm ci
           npm test
-      - name: Client lint and build
-        working-directory: client
+      - name: Frontend lint and build
+        working-directory: frontend
         run: |
           npm ci
           npm run lint
@@ -65,7 +65,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - name: Start the analyzer
         working-directory: analyzer
         env:
@@ -76,7 +76,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8000/health && exit 0; sleep 1; done
           cat analyzer.log; exit 1
       - name: Run the end-to-end tests against it
-        working-directory: server
+        working-directory: backend
         env:
           ANALYZER_E2E_URL: http://127.0.0.1:8000
           ANALYZER_E2E_KEY: ci-only-shared-secret
