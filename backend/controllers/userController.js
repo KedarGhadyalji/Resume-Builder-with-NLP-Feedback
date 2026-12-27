@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import Resume from "../models/Resume.js";
 import { hashAnswers } from "../utils/securityQuestions.js";
+import { securityLog } from "../utils/securityLog.js";
 import { conflict, notFound, unauthorized } from "../utils/AppError.js";
 
 // Errors are thrown as AppError (or bubble up from Mongoose) and formatted by middlewares/errorHandler.js.
@@ -13,6 +14,9 @@ const generateToken = (user) =>
     algorithm: "HS256",
     expiresIn: "7d",
   });
+
+// Compared when the email is unknown, so both failures take about as long.
+const DUMMY_HASH = bcrypt.hashSync("no-such-account", 10);
 
 // POST: /api/users/register
 export const registerUser = async (req, res) => {
@@ -40,7 +44,8 @@ export const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   const user = await User.findOne({ email });
-  if (!user || !(await user.comparePassword(password))) {
+  const matches = user ? await user.comparePassword(password) : await bcrypt.compare(password, DUMMY_HASH);
+  if (!user || !matches) {
     throw unauthorized("Invalid email or password");
   }
 
@@ -48,6 +53,20 @@ export const loginUser = async (req, res) => {
   user.password = undefined;
 
   return res.status(200).json({ message: "Login successful", token, user });
+};
+
+// PUT: /api/users/password
+export const changePassword = async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user || !(await user.comparePassword(req.body.currentPassword))) throw unauthorized("Current password is incorrect");
+
+  const password = await bcrypt.hash(req.body.newPassword, 10);
+  await User.updateOne({ _id: user._id }, { $set: { password }, $inc: { tokenVersion: 1 } });
+  securityLog("password_changed", user._id);
+
+  // Other devices are signed out; this one gets a token for the new version.
+  const token = generateToken({ _id: user._id, tokenVersion: (user.tokenVersion ?? 0) + 1 });
+  return res.status(200).json({ message: "Password changed", token });
 };
 
 // GET: /api/users/data

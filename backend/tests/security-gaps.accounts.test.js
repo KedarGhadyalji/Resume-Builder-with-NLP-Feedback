@@ -12,7 +12,7 @@ test("S-03: there is a password recovery route", async () => {
   expect(res.status).toBe(200);
 });
 
-test.failing("S-04: an unknown email costs a password comparison too", async () => {
+test("S-04: an unknown email costs a password comparison too", async () => {
   jest.spyOn(User, "findOne").mockResolvedValue(null);
   const compare = jest.spyOn(bcrypt, "compare");
   await request(app).post("/api/users/login").send({ email: "nobody@b.co", password: "whatever-123" });
