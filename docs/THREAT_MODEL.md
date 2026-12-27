@@ -1,0 +1,56 @@
+# Threat model
+
+From a reading of the source code. No penetration test has been done.
+
+## What we protect
+- Accounts: password hashes and session tokens.
+- Resume data: name, email, phone, location, work and education history, photo.
+- Server secrets and the AI quota.
+
+## Trust boundaries
+| Boundary | What crosses it |
+|---|---|
+| Browser to API | Credentials, resume data, uploads (all untrusted) |
+| API to MongoDB | All stored data |
+| API to analyzer | Resume text, protected by a shared key |
+| API to AI provider | Resume text leaves our systems |
+| API to ImageKit | Profile photos |
+| Public resume link | Anyone with the link sees the resume, including contact details |
+
+## Findings
+"Proven" means a test in `backend/tests/security-gaps.*.test.js` demonstrates it.
+
+| ID | Severity | Threat | Proven | Planned fix |
+|---|---|---|---|---|
+| S-01 | High | A stolen token works for 7 days | Yes | 15-minute access token, rotating refresh token |
+| S-02 | High | No server-side logout or revocation | Yes | Stored sessions and a logout route |
+| S-03 | High | A forgotten password cannot be recovered | Yes | Two security questions, per-account lockout |
+| S-04 | Medium | Login timing reveals whether an email is registered | Yes | Run a password comparison for unknown emails too |
+| S-05 | Medium | A resume image can be any URL (tracking pixel) | Yes | Allow only the image host |
+| S-06 | Medium | The frontend sends no security headers | Yes | CSP, HSTS, framing and referrer headers |
+| S-07 | Medium | No account deletion or data export | No | Add both |
+| S-08 | Medium | No security event logging | No | Structured logs without secrets |
+| S-09 | Medium | CI has no dependency audit or secret scan | No | Add both |
+| S-10 | Low | Uploads are checked by declared type only | No | Check file contents |
+| S-11 | Low | No cap on resumes per user | No | Add a cap |
+| S-12 | Low | Registration says when an email is taken | No | Accepted: there is no email verification |
+
+## Controls
+| Class | Controls |
+|---|---|
+| Mandatory | S-01 to S-06 |
+| Recommended | S-07 to S-11 |
+| Not applicable | Email verification and email reset (no email service), CSRF tokens (tokens are sent in a header, not a cookie; revisit if cookies are added), card data rules (no payments) |
+
+## Residual risks
+- Security answers can be guessed or researched. This is weaker than email or recovery codes.
+- Short tokens do not stop a script injection (XSS) from acting while the page is open.
+- Rate limits are kept in memory and reset on restart.
+
+## Privacy
+The planned privacy page is written with India's DPDP Act in mind. This is not legal advice
+and no compliance is claimed.
+
+## How the tests work
+The gap tests use Jest's `test.failing`: they pass while the weakness exists. Once a fix lands,
+the test starts failing, and you change `test.failing` to `test`.
