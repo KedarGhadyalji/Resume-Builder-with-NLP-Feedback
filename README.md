@@ -149,4 +149,5 @@ Vercel (frontend) + Render (API and analyzer) + MongoDB Atlas. Step-by-step sett
 
 ## More
 
+- [Security policy](SECURITY.md) and [threat model](docs/THREAT_MODEL.md)
 `Resume-Builder-with-NLP-Feedback_DEVELOPER.md` is the original developer reference. It predates the hardening work; see the note at its top for what changed.
