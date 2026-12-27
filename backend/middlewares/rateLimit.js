@@ -8,7 +8,7 @@ import { AppError } from "../utils/AppError.js";
 
 const num = (v, fallback) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);
 
-const makeLimiter = ({ name, max, windowMin, message, byUser = false, countOnlyFailures = false }) => {
+const makeLimiter = ({ name, max, windowMin, message, byUser = false, byEmail = false, countOnlyFailures = false }) => {
   if (process.env.RATE_LIMIT_ENABLED === "false") return (req, res, next) => next();
   const prefix = `RATE_LIMIT_${name}`;
   return rateLimit({
@@ -18,7 +18,8 @@ const makeLimiter = ({ name, max, windowMin, message, byUser = false, countOnlyF
     legacyHeaders: false,
     skipSuccessfulRequests: countOnlyFailures,
     // Per user on authenticated routes (runs after `protect`), otherwise per client IP.
-    keyGenerator: (req) => (byUser && req.userId ? `user:${req.userId}` : ipKeyGenerator(req.ip)),
+    // Per account on sign-in (runs after validation), so changing networks does not help.
+    keyGenerator: (req) => (byEmail ? `email:${req.body.email.toLowerCase()}` : byUser && req.userId ? `user:${req.userId}` : ipKeyGenerator(req.ip)),
     handler: (req, res, next) => next(new AppError(429, "RATE_LIMITED", message)),
   });
 };
@@ -27,6 +28,11 @@ const makeLimiter = ({ name, max, windowMin, message, byUser = false, countOnlyF
 export const loginLimiter = makeLimiter({
   name: "LOGIN", max: 10, windowMin: 15, countOnlyFailures: true,
   message: "Too many failed login attempts. Please try again later.",
+});
+// Unknown emails are counted the same way, so the limit reveals nothing.
+export const accountLimiter = makeLimiter({
+  name: "ACCOUNT", max: 10, windowMin: 15, byEmail: true, countOnlyFailures: true,
+  message: "Too many failed sign-ins for this account. Please try again later.",
 });
 export const registerLimiter = makeLimiter({
   name: "REGISTER", max: 10, windowMin: 60,
