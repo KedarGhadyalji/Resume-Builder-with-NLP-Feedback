@@ -1,11 +1,11 @@
 {
-  "name": "server",
+  "name": "resume-builder-with-nlp-feedback-backend",
   "version": "1.0.0",
   "description": "",
   "main": "server.js",
   "scripts": {
+    "dev": "nodemon server.js",
     "start": "node server.js",
-    "server": "nodemon server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "keywords": [],
