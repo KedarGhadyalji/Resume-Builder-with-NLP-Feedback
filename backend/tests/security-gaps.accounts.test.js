@@ -6,10 +6,10 @@ import { jest } from "@jest/globals";
 const { default: app } = await import("../app.js");
 const { default: User } = await import("../models/user.js");
 
-test.failing("S-03: there is a password recovery route", async () => {
-  jest.spyOn(User, "findOne").mockResolvedValue(null);
+test("S-03: there is a password recovery route", async () => {
+  jest.spyOn(User, "findOne").mockReturnValue({ select: async () => null });
   const res = await request(app).post("/api/users/forgot-password/questions").send({ email: "a@b.co" });
-  expect(res.status).not.toBe(404);
+  expect(res.status).toBe(200);
 });
 
 test.failing("S-04: an unknown email costs a password comparison too", async () => {
