@@ -32,6 +32,10 @@ export const registerLimiter = makeLimiter({
   name: "REGISTER", max: 10, windowMin: 60,
   message: "Too many sign-ups from this network. Please try again later.",
 });
+export const recoveryLimiter = makeLimiter({
+  name: "RECOVERY", max: 15, windowMin: 15,
+  message: "Too many account recovery requests. Please try again later.",
+});
 export const aiLimiter = makeLimiter({
   name: "AI", max: 20, windowMin: 60, byUser: true,
   message: "AI suggestion limit reached. Please try again later.",
