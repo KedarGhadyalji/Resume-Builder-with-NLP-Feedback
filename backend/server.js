@@ -24,8 +24,8 @@ try {
   if (!fs.existsSync(envFile)) {
     hint = [
       `No .env file was found at ${envFile}`,
-      "The server reads .env from the folder you start it in, so run it from the server folder.",
-      "Create server/.env with MONGODB_URI and JWT_SECRET (see server/.env.sample).",
+      "The server reads .env from the folder you start it in, so run it from the backend folder.",
+      "Create backend/.env with MONGODB_URI and JWT_SECRET (see backend/.env.sample).",
     ];
   } else if (isUtf16(envFile)) {
     hint = [
@@ -56,7 +56,7 @@ try {
   fail([
     `Could not connect to MongoDB: ${error.message}`,
     "",
-    "Check MONGODB_URI in server/.env. With MongoDB Atlas, also allow your IP address under",
+    "Check MONGODB_URI in backend/.env. With MongoDB Atlas, also allow your IP address under",
     "Network Access, and URL-encode special characters in the database password.",
   ]);
 }
