@@ -25,7 +25,7 @@ From a reading of the source code. No penetration test has been done.
 | S-01 | High | A stolen token works for 7 days | Yes | 15-minute access token, rotating refresh token |
 | S-02 | High | No server-side logout or revocation | Yes | Stored sessions and a logout route |
 | S-03 | High | A forgotten password cannot be recovered | Fixed in the API | Two security questions, per-account lockout. Screens still to come |
-| S-04 | Medium | Login timing reveals whether an email is registered | Yes | Run a password comparison for unknown emails too |
+| S-04 | Medium | Login timing reveals whether an email is registered | Fixed | Unknown emails cost a password comparison too; sign-in is throttled per account |
 | S-05 | Medium | A resume image can be any URL (tracking pixel) | Yes | Allow only the image host |
 | S-06 | Medium | The frontend sends no security headers | Yes | CSP, HSTS, framing and referrer headers |
 | S-07 | Medium | No account deletion or data export | No | Add both |
@@ -45,6 +45,7 @@ From a reading of the source code. No penetration test has been done.
 ## Residual risks
 - Security answers can be guessed or researched. This is weaker than email or recovery codes.
 - Someone who knows an email can lock that account's recovery for 15 minutes at a time.
+- Someone who knows an email can block its sign-in for 15 minutes by failing 10 times.
 - Accounts without security questions cannot recover until they set them.
 - Short tokens do not stop a script injection (XSS) from acting while the page is open.
 - Rate limits are kept in memory and reset on restart.
