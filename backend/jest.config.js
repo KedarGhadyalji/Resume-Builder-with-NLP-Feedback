@@ -4,6 +4,7 @@ export default {
   transform: {},
   testMatch: ["**/tests/**/*.test.js"],
   setupFiles: ["<rootDir>/tests/setupEnv.js"],
+  setupFilesAfterEnv: ["<rootDir>/tests/mockSession.js"],
   clearMocks: true,
   restoreMocks: true,
 };
