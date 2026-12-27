@@ -53,36 +53,39 @@ The browser only ever talks to the Node API. The LLM key, analyzer URL and analy
 | Analyzer unavailable | The Feedback tab shows a message and "your resume is unaffected" | Editing, saving, AI suggestions |
 | Analyzer asleep (free tier) | "The feedback service may be waking up" after 5 s; the request waits up to `ANALYZER_TIMEOUT_MS` | Everything else |
 
-The frontend learns what is switched on from `GET /api/features`. This is covered by automated tests (`server/tests/analysis.test.js`, "LLM-independent fallback").
+The frontend learns what is switched on from `GET /api/features`. This is covered by automated tests (`backend/tests/analysis.test.js`, "LLM-independent fallback").
 
 ## Run it locally
 
 Requirements: Node >= 20.19, Python 3.11+, a MongoDB URI (Atlas free tier works).
 
 ```bash
-# 1. API
-cd server && cp .env.sample .env      # fill in MONGODB_URI and a JWT_SECRET of 32+ random characters
-npm install && npm run server
+# 1. Settings (once)
+cd backend && cp .env.sample .env      # fill in MONGODB_URI and a JWT_SECRET of 32+ random characters
+cd ../frontend && cp .env.sample .env  # VITE_BASE_URL=http://localhost:3000 (the API's address)
+cd ..
 
-# 2. Analyzer (optional but recommended)
-cd analyzer && python -m venv .venv && source .venv/bin/activate
+# 2. Install and start the frontend and the backend together
+npm install                            # installs the helper that runs both
+npm run install:all                    # installs backend/ and frontend/ packages
+npm run dev                            # backend on :3000, frontend on http://localhost:5173
+#   or one at a time:  (cd backend && npm run dev)   (cd frontend && npm run dev)
+
+# 3. Analyzer (optional but recommended)
+cd analyzer && python -m venv .venv && source .venv/bin/activate   # Windows Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt       # includes the pinned en_core_web_sm model
 ANALYZER_API_KEY=choose-a-long-random-value uvicorn app.main:app --port 8000
-# then in server/.env:  ANALYZER_URL=http://localhost:8000  and the same ANALYZER_API_KEY
+# then in backend/.env:  ANALYZER_URL=http://localhost:8000  and the same ANALYZER_API_KEY
 #
 # If spaCy will not install (for example on a very new Python version), the analyzer still works in
 # lite mode: pip install fastapi uvicorn   (GET /health then reports "mode": "lite")
-
-# 3. Frontend
-cd client && cp .env.sample .env      # VITE_BASE_URL=http://localhost:3000 (the API's address)
-npm install && npm run dev            # http://localhost:5173
 ```
 
 Without an AI key the app still runs; without the analyzer the Feedback tab shows that it isn't available. Both are optional.
 
 ## Environment variables
 
-**API (`server/.env`, documented in `server/.env.sample`)**
+**API (`backend/.env`, documented in `backend/.env.sample`)**
 
 | Variable | Required | Purpose |
 |---|---|---|
@@ -108,7 +111,7 @@ Without an AI key the app still runs; without the analyzer the Feedback tab show
 | `ANALYZER_USE_SPACY` | `false` runs lexicon-only "lite" mode (less memory) |
 | `ANALYZER_MIN_WORDS`, `ANALYZER_MAX_WORDS`, `ANALYZER_MAX_COMMAS`, `ANALYZER_MAX_BULLETS`, `ANALYZER_MAX_KEYWORDS` | Rule thresholds and caps (defaults 6, 30, 3, 300, 25) |
 
-**Frontend (`client/.env`)**: `VITE_BASE_URL`, the API's public URL.
+**Frontend (`frontend/.env`)**: `VITE_BASE_URL`, the API's public URL.
 
 ## API at a glance
 
@@ -132,13 +135,13 @@ Rules, response format and limitations: [docs/ANALYZER.md](docs/ANALYZER.md). Re
 ## Tests
 
 ```bash
-cd server   && npm test                       # Jest + Supertest (no database needed; models are stubbed)
+cd backend  && npm test                       # Jest + Supertest (no database needed; models are stubbed)
 cd analyzer && pip install -r requirements-dev.txt && python -m pytest -q
 # end-to-end against a running analyzer:
-ANALYZER_E2E_URL=http://localhost:8000 ANALYZER_E2E_KEY=<its key> npm test     # in server/
+ANALYZER_E2E_URL=http://localhost:8000 ANALYZER_E2E_KEY=<its key> npm test     # in backend/
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the Jest suite, client lint and build, the pytest suite, and the Node-to-analyzer end-to-end tests. The database layer is stubbed in tests, so MongoDB behavior (indexes, real queries) is not covered by automated tests.
+GitHub Actions (`.github/workflows/ci.yml`) runs the Jest suite, frontend lint and build, the pytest suite, and the Node-to-analyzer end-to-end tests. The database layer is stubbed in tests, so MongoDB behavior (indexes, real queries) is not covered by automated tests.
 
 ## Deployment
 
