@@ -1,5 +1,8 @@
 import { Lock, Mail, User2Icon, ArrowRight } from "lucide-react";
 import React from "react";
+import { Link } from "react-router-dom";
+import SecurityQuestions from "../components/SecurityQuestions";
+import { emptyQuestions } from "../utils/emptyQuestions";
 import { useDispatch } from "react-redux";
 import api from "../configs/api";
 import { login } from "../app/features/authSlice";
@@ -18,10 +21,13 @@ const Login = () => {
     password: "",
   });
 
+  const [securityQuestions, setSecurityQuestions] = React.useState(emptyQuestions);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await api.post(`/api/users/${state}`, formData);
+      const body = state === "register" ? { ...formData, securityQuestions } : formData;
+      const { data } = await api.post(`/api/users/${state}`, body);
       dispatch(login(data));
       localStorage.setItem("token", data.token);
       toast.success(data.message);
@@ -36,7 +42,7 @@ const Login = () => {
   };
 
   return (
-    <div className="relative flex items-center justify-center min-h-screen bg-slate-50 font-poppins overflow-hidden">
+    <div className="relative flex items-center justify-center min-h-screen bg-slate-50 font-poppins overflow-hidden py-8">
       {/* Background Decorative Mesh - Consistent with Dashboard */}
       <div className="absolute inset-0 pointer-events-none -z-10">
         <div className="absolute top-[-10%] left-[-10%] size-[500px] bg-indigo-200/30 blur-[120px] rounded-full" />
@@ -101,6 +107,8 @@ const Login = () => {
             type="password"
             name="password"
             placeholder="Password"
+            minLength={state === "register" ? 10 : undefined}
+            autoComplete={state === "register" ? "new-password" : "current-password"}
             className="bg-transparent border-none outline-none text-sm w-full text-slate-700"
             value={formData.password}
             onChange={handleChange}
@@ -108,20 +116,26 @@ const Login = () => {
           />
         </div>
 
-        <div className="mt-4 text-right">
-          <button
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-            type="button"
-          >
-            Forgot password?
-          </button>
-        </div>
+        {state === "login" ? (
+          <div className="mt-4 text-right">
+            <Link to="/forgot-password" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+              Forgot password?
+            </Link>
+          </div>
+        ) : (
+          <>
+            <p className="mt-2 text-left text-xs text-slate-500">
+              At least 10 characters, without your name or email.
+            </p>
+            <SecurityQuestions value={securityQuestions} onChange={setSecurityQuestions} />
+          </>
+        )}
 
         <button
           type="submit"
           className="group mt-6 w-full h-12 rounded-xl text-white font-bold bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
         >
-          {state === "login" ? "Login" : "Join Resume Builder with NLP Feedback"}
+          {state === "login" ? "Login" : "Create account"}
           <ArrowRight
             size={18}
             className="group-hover:translate-x-1 transition-transform"
