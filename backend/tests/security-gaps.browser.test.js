@@ -17,7 +17,7 @@ test.failing("S-05: an image URL on another host is rejected", async () => {
   expect(res.status).toBe(400);
 });
 
-test.failing("S-06: the frontend sends security headers", () => {
+test("S-06: the frontend sends security headers", () => {
   const config = JSON.parse(readFileSync(new URL("../../frontend/vercel.json", import.meta.url), "utf8"));
   const keys = (config.headers ?? []).flatMap((rule) => rule.headers.map((h) => h.key));
   expect(keys).toEqual(
