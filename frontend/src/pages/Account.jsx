@@ -10,7 +10,7 @@ import SecurityQuestions from "../components/SecurityQuestions";
 import { emptyQuestions } from "../utils/emptyQuestions";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
-const card = "bg-white border border-slate-200 rounded-2xl p-6 mt-6";
+const card = "border-t border-ink/20 pt-6 mt-8";
 
 const Account = () => {
   const { user } = useSelector((state) => state.auth);
@@ -48,17 +48,17 @@ const Account = () => {
 
   return (
     <div className="max-w-md mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-slate-900">Account</h1>
+      <h1 className="font-display text-4xl font-semibold">Account</h1>
 
       <form className={card} onSubmit={(e) => run(e, changePassword)}>
-        <h2 className="font-bold text-slate-800">Change password</h2>
+        <h2 className="font-display text-2xl font-semibold">Change password</h2>
         <Field label="Current password" type="password" autoComplete="current-password" value={passwords.currentPassword} onChange={type("currentPassword")} />
         <Field label="New password" type="password" autoComplete="new-password" minLength={10} value={passwords.newPassword} onChange={type("newPassword")} hint="At least 10 characters. Other devices are signed out." />
         <button type="submit" className={buttonClass}>Change password</button>
       </form>
 
       <form className={card} onSubmit={(e) => run(e, saveQuestions)}>
-        <h2 className="font-bold text-slate-800">Security questions</h2>
+        <h2 className="font-display text-2xl font-semibold">Security questions</h2>
         <p className="text-sm text-slate-500 mt-1">Needed to reset a forgotten password. Saving replaces any earlier ones.</p>
         <SecurityQuestions value={questions} onChange={setQuestions} />
         <Field label="Current password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
