@@ -1,7 +1,24 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
+/* Fonts are served by this site, so visitors' browsers never contact a font service. */
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/outfit";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 @import "tailwindcss";
 
 @theme {
+  /* Editor's desk */
+  --font-sans: "Public Sans Variable", sans-serif;
+  --font-display: "Newsreader Variable", serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-desk: #14201c;
+  --color-paper: #f4f5f2;
+  --color-ink: #1b1f1d;
+  --color-sage: #a9bbb1;
+  --color-pen: #c23b2e;
+  --color-pen-dark: #8f1f16;
+
+  /* Older palette, removed screen by screen */
   /* Modern Quartz Palette */
   --color-quartz-bg: #f8fafc;
   --color-quartz-card: rgba(255, 255, 255, 0.7);
@@ -14,8 +31,10 @@
 }
 
 /* Global Typography */
-* {
-  font-family: "Outfit", sans-serif;
+/* The resume templates keep their own font, so exported resumes look as before. */
+#resume-preview,
+#resume-preview * {
+  font-family: "Outfit Variable", sans-serif;
 }
 
 @layer base {

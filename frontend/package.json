@@ -10,10 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "6.0.1",
+    "@fontsource-variable/outfit": "6.0.0",
+    "@fontsource-variable/public-sans": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
     "@reduxjs/toolkit": "^2.11.2",
     "@tailwindcss/vite": "^4.1.17",
     "axios": "^1.13.6",
     "lucide-react": "^0.553.0",
+    "pdfjs-dist": "4.8.69",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-easy-crop": "^5.5.6",
