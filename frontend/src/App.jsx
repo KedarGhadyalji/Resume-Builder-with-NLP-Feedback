@@ -5,6 +5,8 @@ import Layout from "./pages/Layout";
 import Dashboard from "./pages/Dashboard";
 import ResumeBuilder from "./pages/ResumeBuilder";
 import Preview from "./pages/Preview";
+import Account from "./pages/Account";
+import ForgotPassword from "./pages/ForgotPassword";
 import { useDispatch } from "react-redux";
 import api from "./configs/api";
 import { login, setLoading } from "./app/features/authSlice";
@@ -52,8 +54,10 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="app" element={<Layout />}>
           <Route index element={<Dashboard />} />
+          <Route path="account" element={<Account />} />
           <Route path="builder/:resumeId" element={<ResumeBuilder />} />
         </Route>
+        <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="view/:resumeId" element={<Preview />} />
       </Routes>
     </>

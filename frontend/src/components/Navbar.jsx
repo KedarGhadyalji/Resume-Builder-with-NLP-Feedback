@@ -30,14 +30,14 @@ const Navbar = () => {
 
         <div className="flex items-center gap-6">
           {/* User Identity - Quartz Style */}
-          <div className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50/50 border border-slate-100 rounded-2xl max-sm:hidden">
+          <Link to="/app/account" aria-label="Account settings" className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50/50 border border-slate-100 rounded-2xl hover:border-indigo-300">
             <div className="size-7 rounded-full bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-200">
               <User size={14} className="text-white" />
             </div>
-            <p className="text-sm font-bold text-slate-700">
+            <p className="text-sm font-bold text-slate-700 max-sm:hidden">
               {user?.name || "Guest"}
             </p>
-          </div>
+          </Link>
 
           {/* Logout Action */}
           <button
