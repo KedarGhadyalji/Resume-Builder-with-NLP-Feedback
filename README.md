@@ -150,6 +150,10 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the Jest suite, frontend lint a
 
 Vercel (frontend) + Render (API and analyzer) + MongoDB Atlas. Step-by-step settings, service-to-service security, free-tier behavior and a pre-flight checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
+## Accounts
+
+Sign-up asks two security questions, used by **Forgot password**. Change your password or questions on the **Account** page (click your name).
+
 ## More
 
 - [Security policy](SECURITY.md) and [threat model](docs/THREAT_MODEL.md)
