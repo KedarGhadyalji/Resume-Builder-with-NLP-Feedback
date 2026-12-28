@@ -1,6 +1,9 @@
 import React, { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Contact from "./pages/Contact";
 import Layout from "./pages/Layout";
 import Dashboard from "./pages/Dashboard";
 import ResumeBuilder from "./pages/ResumeBuilder";
@@ -56,6 +59,9 @@ const App = () => {
           <Route path="account" element={<Account />} />
           <Route path="builder/:resumeId" element={<ResumeBuilder />} />
         </Route>
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="contact" element={<Contact />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="view/:resumeId" element={<Preview />} />
       </Routes>
