@@ -123,6 +123,7 @@ All errors share one shape: `{ "error": { "code": "VALIDATION_ERROR", "message":
 | `GET`, `PUT /api/users/security-questions` | List the questions; set yours (needs your password) |
 | `POST /api/users/forgot-password/questions`, `/verify`, `/reset` | Password reset by security questions; rate limited, locks after 5 wrong tries |
 | `PUT /api/users/password` | Change your password; signs out other devices |
+| `POST /api/users/refresh`, `/logout` | Renew a 15-minute access token; end the session |
 | `GET /api/users/resumes?page=1&limit=12` | Paginated (max 50), newest first, summaries only. Returns `{ resumes, pagination: { page, limit, total, totalPages, hasMore } }` |
 | `POST /api/resumes/create`, `PUT /update`, `GET /get/:id`, `DELETE /delete/:id` | Owner-scoped; unknown or foreign ids give 404 |
 | `GET /api/resumes/public/:id` | Public, rate limited, omits `userId` |
