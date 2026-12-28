@@ -52,7 +52,7 @@ From a reading of the source code. No penetration test has been done.
 - Rate limits are kept in memory and reset on restart.
 
 ## Privacy
-The planned privacy page is written with India's DPDP Act in mind. This is not legal advice
+The privacy page is written with India's DPDP Act in mind. This is not legal advice
 and no compliance is claimed.
 
 ## How the tests work
