@@ -14,6 +14,11 @@ The three pieces deploy independently. The only coupling is configuration: the f
 
 > `render.yaml` and `frontend/vercel.json` are provided as starting points. `render.yaml` follows Render's documented blueprint format but **has not been validated against Render**; review it in the dashboard, or create the services manually with the same settings. Nothing in this repository has been deployed.
 
+## Frontend security headers
+
+`frontend/vercel.json` only lets the page call APIs on `*.onrender.com`. If your API is hosted
+elsewhere, change `connect-src` to its origin, or every request will be blocked.
+
 ## 1. MongoDB Atlas
 
 Create a cluster and a database user, then allow the API's outbound addresses in Network Access (Render's free tier has no fixed IP, so Atlas projects commonly allow `0.0.0.0/0` and rely on the database credentials; decide whether that is acceptable for you). Copy the connection string **without** a database name; the API appends `/resume-builder`. Use a user with access to that one database only.

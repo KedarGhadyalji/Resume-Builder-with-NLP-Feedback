@@ -27,7 +27,7 @@ From a reading of the source code. No penetration test has been done.
 | S-03 | High | A forgotten password cannot be recovered | Fixed | Two security questions, per-account lockout |
 | S-04 | Medium | Login timing reveals whether an email is registered | Fixed | Unknown emails cost a password comparison too; sign-in is throttled per account |
 | S-05 | Medium | A resume image can be any URL (tracking pixel) | Yes | Allow only the image host |
-| S-06 | Medium | The frontend sends no security headers | Yes | CSP, HSTS, framing and referrer headers |
+| S-06 | Medium | The frontend sends no security headers | Fixed | Security headers in `frontend/vercel.json`; check them after deploying |
 | S-07 | Medium | No account deletion or data export | No | Add both |
 | S-08 | Medium | No security event logging | No | Structured logs without secrets |
 | S-09 | Medium | CI has no dependency audit or secret scan | No | Add both |
