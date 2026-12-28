@@ -43,7 +43,7 @@ const Login = () => {
   };
 
   return (
-    <div className="relative flex items-center justify-center min-h-screen bg-slate-50 font-poppins overflow-hidden py-8">
+    <div className="relative flex items-center justify-center min-h-screen bg-slate-50 overflow-hidden py-8">
       {/* Background Decorative Mesh - Consistent with Dashboard */}
       <div className="absolute inset-0 pointer-events-none -z-10">
         <div className="absolute top-[-10%] left-[-10%] size-[500px] bg-indigo-200/30 blur-[120px] rounded-full" />

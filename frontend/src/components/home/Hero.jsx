@@ -1,3 +1,4 @@
+import Wordmark from "../Wordmark";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -16,17 +17,12 @@ const Hero = () => {
   };
 
   return (
-    <div className="bg-[url(https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/hero/gradientBackground.png)] bg-cover bg-center text-sm text-slate-500 min-h-screen font-poppins">
+    <div className="text-sm text-slate-500 min-h-screen">
       {/* Navbar - Modern Quartz Glass */}
       <nav className="flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-white/40 font-medium relative z-50 bg-white/70 backdrop-blur-xl shadow-sm">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-1 group">
-          <span className="text-base md:text-xl font-black tracking-tighter text-slate-900">
-            Resume Builder with{" "}
-            <span className="bg-linear-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-              NLP Feedback
-            </span>
-          </span>
+          <Wordmark />
         </Link>
 
         {/* Hamburger (Mobile) */}
@@ -175,13 +171,6 @@ const Hero = () => {
           </Link>
         </div>
       </div>
-
-      <style>
-        {`
-          @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-          .font-poppins { font-family: 'Poppins', sans-serif; }
-        `}
-      </style>
     </div>
   );
 };

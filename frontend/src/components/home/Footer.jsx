@@ -1,3 +1,4 @@
+import Wordmark from "../Wordmark";
 import React from "react";
 import { Link } from "react-router-dom"; // FIXED: Changed from react-redux to react-router-dom
 import { Github, Linkedin, Coffee, Heart } from "lucide-react";
@@ -14,12 +15,7 @@ const Footer = () => {
       <div className="max-w-5xl mx-auto px-6 flex flex-col items-center">
         {/* Brand Logo */}
         <Link to="/" onClick={scrollToTop} className="mb-6">
-          <span className="text-xl font-black tracking-tighter text-slate-900">
-            Resume Builder with{" "}
-            <span className="bg-linear-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-              NLP Feedback
-            </span>
-          </span>
+          <Wordmark />
         </Link>
         {/* Support the Developer Card */}
         <div className="w-full max-w-2xl bg-white border border-indigo-100 rounded-3xl p-6 md:p-8 mb-12 shadow-sm relative overflow-hidden group">

@@ -1,3 +1,4 @@
+import Wordmark from "../components/Wordmark";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Loader from "../components/Loader";
@@ -48,7 +49,7 @@ const Preview = () => {
       {/* Quartz Top Bar for Public View */}
       <div className="w-full bg-white/70 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-10 px-6 py-3 flex justify-between items-center">
         <Link to="/" className="flex items-center gap-2">
-          <img src="/logo.svg" alt="logo" className="h-8 w-auto" />
+          <Wordmark />
         </Link>
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
           Public Document Preview
