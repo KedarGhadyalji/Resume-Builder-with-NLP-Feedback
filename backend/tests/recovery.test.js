@@ -4,6 +4,7 @@ import { authHeader, USER_ID } from "./helpers.js";
 
 const { default: app } = await import("../app.js");
 const { default: User } = await import("../models/user.js");
+const { default: Session } = await import("../models/Session.js");
 const { hashAnswers } = await import("../utils/securityQuestions.js");
 
 const answers = [
@@ -51,19 +52,12 @@ test("the fifth wrong try locks the account", async () => {
   expect(User.updateOne.mock.calls[0][1].$set.recoveryLockedUntil.getTime()).toBeGreaterThan(Date.now());
 });
 
-test("a reset raises the token version; a used or expired token is refused", async () => {
+test("a reset ends every session; a used or expired token is refused", async () => {
   const update = jest.spyOn(User, "findOneAndUpdate").mockResolvedValueOnce({ _id: USER_ID }).mockResolvedValueOnce(null);
   const body = { resetToken: "a".repeat(64), password: "a-new-password" };
   expect((await post("reset", body)).status).toBe(200);
-  expect(update.mock.calls[0][1].$inc).toEqual({ tokenVersion: 1 });
+  expect(Session.deleteMany).toHaveBeenCalledWith({ userId: USER_ID });
   expect((await post("reset", body)).body.error.code).toBe("RESET_TOKEN_INVALID");
-});
-
-test("a token from before a reset is refused", async () => {
-  User.exists.mockResolvedValue(null);
-  const res = await request(app).get("/api/users/data").set(authHeader());
-  expect(res.status).toBe(401);
-  expect(User.exists).toHaveBeenCalledWith({ _id: USER_ID, tokenVersion: { $in: [0, null] } });
 });
 
 test("setting questions needs the password and never stores plain answers", async () => {
@@ -78,5 +72,4 @@ test("setting questions needs the password and never stores plain answers", asyn
 test("secrets are left out of the user sent to the client", () => {
   const json = new User({ name: "A", email: "a@b.co", password: "x", securityQuestions: stored }).toJSON();
   expect(json.securityQuestions).toBeUndefined();
-  expect(json.tokenVersion).toBeUndefined();
 });

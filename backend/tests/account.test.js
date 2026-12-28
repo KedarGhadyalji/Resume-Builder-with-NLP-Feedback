@@ -1,6 +1,5 @@
 import request from "supertest";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { jest } from "@jest/globals";
 import { authHeader, USER_ID } from "./helpers.js";
 
@@ -9,6 +8,7 @@ process.env.RATE_LIMIT_ENABLED = "true";
 process.env.RATE_LIMIT_RECOVERY_MAX = "100";
 const { default: app } = await import("../app.js");
 const { default: User } = await import("../models/user.js");
+const { default: Session } = await import("../models/Session.js");
 const { passwordProblem } = await import("../utils/passwordPolicy.js");
 
 test.each([
@@ -57,10 +57,10 @@ describe("changing the password", () => {
     expect(User.updateOne).not.toHaveBeenCalled();
   });
 
-  test("ends other sessions and returns a token for this one", async () => {
+  test("ends other sessions and starts a new one here", async () => {
     const res = await change("current-password", "a-brand-new-one");
     expect(res.status).toBe(200);
-    expect(jwt.decode(res.body.token).tv).toBe(1);
-    expect(User.updateOne.mock.calls[0][1].$inc).toEqual({ tokenVersion: 1 });
+    expect(res.body.refreshToken).toBeTruthy();
+    expect(Session.deleteMany).toHaveBeenCalledWith({ userId: expect.anything() });
   });
 });

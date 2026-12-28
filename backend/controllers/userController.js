@@ -1,19 +1,14 @@
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import Resume from "../models/Resume.js";
 import { hashAnswers } from "../utils/securityQuestions.js";
+import Session from "../models/Session.js";
+import { endAllSessions, rotateSession, startSession } from "../utils/sessions.js";
 import { securityLog } from "../utils/securityLog.js";
 import { conflict, notFound, unauthorized } from "../utils/AppError.js";
 
 // Errors are thrown as AppError (or bubble up from Mongoose) and formatted by middlewares/errorHandler.js.
 // Express 5 forwards rejected promises from async handlers, so no try/catch is needed here.
-
-const generateToken = (user) =>
-  jwt.sign({ userId: user._id, tv: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
-    algorithm: "HS256",
-    expiresIn: "7d",
-  });
 
 // Compared when the email is unknown, so both failures take about as long.
 const DUMMY_HASH = bcrypt.hashSync("no-such-account", 10);
@@ -29,12 +24,12 @@ export const registerUser = async (req, res) => {
     ...(securityQuestions && { securityQuestions: await hashAnswers(securityQuestions) }),
   });
 
-  const token = generateToken(newUser);
+  const tokens = await startSession(newUser._id);
   newUser.password = undefined;
 
   return res.status(201).json({
     message: "User created successfully",
-    token,
+    ...tokens,
     user: newUser,
   });
 };
@@ -49,10 +44,10 @@ export const loginUser = async (req, res) => {
     throw unauthorized("Invalid email or password");
   }
 
-  const token = generateToken(user);
+  const tokens = await startSession(user._id);
   user.password = undefined;
 
-  return res.status(200).json({ message: "Login successful", token, user });
+  return res.status(200).json({ message: "Login successful", ...tokens, user });
 };
 
 // PUT: /api/users/password
@@ -61,12 +56,22 @@ export const changePassword = async (req, res) => {
   if (!user || !(await user.comparePassword(req.body.currentPassword))) throw unauthorized("Current password is incorrect");
 
   const password = await bcrypt.hash(req.body.newPassword, 10);
-  await User.updateOne({ _id: user._id }, { $set: { password }, $inc: { tokenVersion: 1 } });
+  await User.updateOne({ _id: user._id }, { $set: { password } });
+  await endAllSessions(user._id);
   securityLog("password_changed", user._id);
 
-  // Other devices are signed out; this one gets a token for the new version.
-  const token = generateToken({ _id: user._id, tokenVersion: (user.tokenVersion ?? 0) + 1 });
-  return res.status(200).json({ message: "Password changed", token });
+  // Other devices are signed out; this one gets a new session.
+  const tokens = await startSession(user._id);
+  return res.status(200).json({ message: "Password changed", ...tokens });
+};
+
+// POST: /api/users/refresh
+export const refreshSession = async (req, res) => res.json(await rotateSession(req.body.refreshToken));
+
+// POST: /api/users/logout
+export const logoutUser = async (req, res) => {
+  await Session.deleteOne({ _id: req.sessionId });
+  return res.status(204).end();
 };
 
 // GET: /api/users/data

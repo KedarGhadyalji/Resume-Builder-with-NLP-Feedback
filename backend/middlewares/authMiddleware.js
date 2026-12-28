@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import User from "../models/user.js";
+import Session from "../models/Session.js";
 import { unauthorized } from "../utils/AppError.js";
 
 const protect = async (req, res, next) => {
@@ -19,12 +19,11 @@ const protect = async (req, res, next) => {
     return next(unauthorized("Unauthorized: Invalid token"));
   }
 
-  // A password reset raises tokenVersion, which ends older sessions.
-  // Accounts and tokens created before this field count as version 0.
-  const version = decoded.tv ?? 0;
-  const current = await User.exists({ _id: decoded.userId, tokenVersion: version === 0 ? { $in: [0, null] } : version });
-  if (!current) return next(unauthorized("Unauthorized: Session ended, please sign in again"));
+  // The session is deleted by logout and password changes, so those take effect at once.
+  const live = decoded.sid && (await Session.exists({ _id: decoded.sid, userId: decoded.userId }));
+  if (!live) return next(unauthorized("Unauthorized: Session ended, please sign in again"));
 
+  req.sessionId = decoded.sid;
   req.userId = decoded.userId;
   next();
 };

@@ -8,7 +8,6 @@ const UserSchema = new mongoose.Schema(
     password: { type: String, required: true },
     // Account recovery. Secrets are not loaded unless a query asks for them.
     securityQuestions: { type: [{ _id: false, questionId: String, answerHash: String }], select: false },
-    tokenVersion: { type: Number, default: 0 }, // raising it signs the user out everywhere
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
     recoveryAttempts: { type: Number, default: 0, select: false },
@@ -18,7 +17,7 @@ const UserSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       transform: (_doc, ret) => {
-        for (const key of ["securityQuestions", "tokenVersion", "resetTokenHash", "resetTokenExpires", "recoveryAttempts", "recoveryLockedUntil"]) {
+        for (const key of ["securityQuestions", "resetTokenHash", "resetTokenExpires", "recoveryAttempts", "recoveryLockedUntil"]) {
           delete ret[key];
         }
         return ret;

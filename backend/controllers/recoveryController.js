@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import User from "../models/user.js";
 import { AppError, unauthorized } from "../utils/AppError.js";
 import { answersMatch, decoyQuestionIds, hashAnswers, QUESTIONS } from "../utils/securityQuestions.js";
+import { endAllSessions } from "../utils/sessions.js";
 import { securityLog } from "../utils/securityLog.js";
 
 const MAX_ATTEMPTS = 5;
@@ -72,10 +73,11 @@ export const resetPassword = async (req, res) => {
   // Matching and removing the token in one step makes it single use.
   const user = await User.findOneAndUpdate(
     { resetTokenHash: sha256(req.body.resetToken), resetTokenExpires: { $gt: new Date() } },
-    { $set: { password }, $unset: { resetTokenHash: 1, resetTokenExpires: 1 }, $inc: { tokenVersion: 1 } },
+    { $set: { password }, $unset: { resetTokenHash: 1, resetTokenExpires: 1 } },
   );
   if (!user) throw new AppError(400, "RESET_TOKEN_INVALID", "This reset has expired. Please start again.");
 
+  await endAllSessions(user._id);
   securityLog("password_reset", user._id);
   return res.json({ message: "Password changed. Please sign in again." });
 };

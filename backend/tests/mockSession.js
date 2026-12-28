@@ -1,8 +1,11 @@
-// protect() checks the database that a session is still current. Tests have no database,
-// so every signed token counts as current unless a test overrides this.
+// Sessions live in the database. Tests have none, so every session counts as live
+// unless a test overrides this.
 import { beforeEach, jest } from "@jest/globals";
-import User from "../models/user.js";
+import Session from "../models/Session.js";
 
 beforeEach(() => {
-  jest.spyOn(User, "exists").mockResolvedValue({ _id: "session" });
+  jest.spyOn(Session, "exists").mockResolvedValue({ _id: "session" });
+  jest.spyOn(Session, "create").mockResolvedValue({});
+  jest.spyOn(Session, "deleteOne").mockResolvedValue({ deletedCount: 1 });
+  jest.spyOn(Session, "deleteMany").mockResolvedValue({ deletedCount: 1 });
 });

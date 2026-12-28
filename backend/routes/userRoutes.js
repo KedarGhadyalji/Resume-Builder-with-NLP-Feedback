@@ -1,13 +1,13 @@
 import express from "express";
 import {
-  changePassword, getUserById,
+  changePassword, logoutUser, refreshSession, getUserById,
   getUserResumes,
   loginUser,
   registerUser,
 } from "../controllers/userController.js";
 import protect from "../middlewares/authMiddleware.js";
 import validate from "../middlewares/validate.js";
-import { accountLimiter, loginLimiter, recoveryLimiter, registerLimiter } from "../middlewares/rateLimit.js";
+import { accountLimiter, loginLimiter, recoveryLimiter, refreshLimiter, registerLimiter } from "../middlewares/rateLimit.js";
 import {
   listQuestions,
   resetPassword,
@@ -15,7 +15,7 @@ import {
   startRecovery,
   verifyAnswers,
 } from "../controllers/recoveryController.js";
-import { forgotBody, listQuery, loginBody, registerBody, resetBody, changePasswordBody, setQuestionsBody, verifyBody } from "../schemas/user.js";
+import { forgotBody, listQuery, loginBody, registerBody, resetBody, refreshBody, changePasswordBody, setQuestionsBody, verifyBody } from "../schemas/user.js";
 
 const userRouter = express.Router();
 
@@ -31,5 +31,8 @@ userRouter.post("/forgot-password/verify", recoveryLimiter, validate({ body: ver
 userRouter.post("/forgot-password/reset", recoveryLimiter, validate({ body: resetBody }), resetPassword);
 
 userRouter.put("/password", recoveryLimiter, protect, validate({ body: changePasswordBody }), changePassword);
+
+userRouter.post("/refresh", refreshLimiter, validate({ body: refreshBody }), refreshSession);
+userRouter.post("/logout", protect, logoutUser);
 
 export default userRouter;

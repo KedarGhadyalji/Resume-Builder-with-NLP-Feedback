@@ -5,8 +5,10 @@ export const USER_ID = "64b000000000000000000001";
 export const OTHER_USER_ID = "64b000000000000000000002";
 export const RESUME_ID = "64b0000000000000000000aa";
 
+export const SESSION_ID = "64b0000000000000000000bb";
+
 export const tokenFor = (userId = USER_ID, opts = {}) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "1h", ...opts });
+  jwt.sign({ userId, sid: SESSION_ID }, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "1h", ...opts });
 
 export const authHeader = (userId) => ({ Authorization: `Bearer ${tokenFor(userId)}` });
 

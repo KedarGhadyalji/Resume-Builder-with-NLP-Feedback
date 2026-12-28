@@ -1,4 +1,4 @@
-// Known weaknesses (docs/THREAT_MODEL.md). test.failing passes while the gap exists.
+// Former gaps S-01 and S-02 (docs/THREAT_MODEL.md), now fixed.
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
@@ -8,7 +8,7 @@ import { authHeader, USER_ID } from "./helpers.js";
 const { default: app } = await import("../app.js");
 const { default: User } = await import("../models/user.js");
 
-test.failing("S-01: a login token lasts at most 15 minutes", async () => {
+test("S-01: a login token lasts at most 15 minutes", async () => {
   const password = "correct-horse-battery";
   const hash = await bcrypt.hash(password, 4);
   jest.spyOn(User, "findOne").mockResolvedValue(new User({ _id: USER_ID, name: "Ann", email: "a@b.co", password: hash }));
@@ -18,7 +18,7 @@ test.failing("S-01: a login token lasts at most 15 minutes", async () => {
   expect(exp - iat).toBeLessThanOrEqual(15 * 60);
 });
 
-test.failing("S-02: there is a logout route", async () => {
+test("S-02: there is a logout route", async () => {
   const res = await request(app).post("/api/users/logout").set(authHeader());
   expect([200, 204]).toContain(res.status);
 });
