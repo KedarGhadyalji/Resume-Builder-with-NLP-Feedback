@@ -29,15 +29,14 @@ const App = () => {
       const { data } = await api.get("/api/users/data");
 
       if (data.user) {
-        dispatch(login({ token, user: data.user }));
+        dispatch(login({ token: localStorage.getItem("token"), user: data.user }));
       }
     } catch (error) {
       console.error(
         "Auth initialization failed:",
         getErrorMessage(error),
       );
-      // If token is invalid, clear it
-      localStorage.removeItem("token");
+      // An ended session is cleared by the API client. Other errors keep you signed in.
     } finally {
       dispatch(setLoading(false));
     }

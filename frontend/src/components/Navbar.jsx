@@ -1,6 +1,7 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../configs/api";
 import { logout } from "../app/features/authSlice";
 import { LogOut, User } from "lucide-react";
 
@@ -9,7 +10,9 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const logoutUser = () => {
+  const logoutUser = async () => {
+    // Tell the server first; sign out here even if it cannot be reached.
+    await api.post("/api/users/logout").catch(() => {});
     navigate("/");
     dispatch(logout());
   };

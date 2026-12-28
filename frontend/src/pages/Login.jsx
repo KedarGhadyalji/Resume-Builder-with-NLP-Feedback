@@ -5,6 +5,7 @@ import SecurityQuestions from "../components/SecurityQuestions";
 import { emptyQuestions } from "../utils/emptyQuestions";
 import { useDispatch } from "react-redux";
 import api from "../configs/api";
+import { saveTokens } from "../utils/session";
 import { login } from "../app/features/authSlice";
 import toast from "react-hot-toast";
 
@@ -29,7 +30,7 @@ const Login = () => {
       const body = state === "register" ? { ...formData, securityQuestions } : formData;
       const { data } = await api.post(`/api/users/${state}`, body);
       dispatch(login(data));
-      localStorage.setItem("token", data.token);
+      saveTokens(data);
       toast.success(data.message);
     } catch (error) {
       toast.error(getErrorMessage(error));

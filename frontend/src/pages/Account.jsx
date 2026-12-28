@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import api from "../configs/api";
+import { saveTokens } from "../utils/session";
 import { login } from "../app/features/authSlice";
 import { buttonClass } from "../components/AuthShell";
 import Field from "../components/Field";
@@ -30,7 +31,7 @@ const Account = () => {
   const changePassword = async () => {
     const { data } = await api.put("/api/users/password", passwords);
     // Older tokens stop working, so keep this device signed in with the new one.
-    localStorage.setItem("token", data.token);
+    saveTokens(data);
     dispatch(login({ token: data.token, user }));
     setPasswords({ currentPassword: "", newPassword: "" });
     toast.success(data.message);
