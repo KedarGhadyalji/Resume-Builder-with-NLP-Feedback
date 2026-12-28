@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../configs/api";
-import AuthShell, { buttonClass } from "../components/AuthShell";
+import AuthShell, { buttonClass, paperLink } from "../components/AuthShell";
 import Field from "../components/Field";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
@@ -55,7 +55,13 @@ const ForgotPassword = () => {
   };
 
   return (
-    <AuthShell title="Reset your password" text={TEXT[step]} onSubmit={submit}>
+    <AuthShell
+      headline="Get back to your draft."
+      lead="Two security questions, then a new password."
+      title="Reset your password"
+      onSubmit={submit}
+    >
+      <p className="mt-2 text-sm">{TEXT[step]}</p>
       {step === "email" && (
         <Field key="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       )}
@@ -88,12 +94,12 @@ const ForgotPassword = () => {
         </button>
       )}
       {(step === "answers" || step === "password") && (
-        <button type="button" className="mt-4 text-sm text-slate-500 hover:underline" onClick={() => setStep("email")}>
+        <button type="button" className="mt-4 text-sm underline underline-offset-4" onClick={() => setStep("email")}>
           Start over
         </button>
       )}
       <p className="mt-6 text-sm">
-        <Link to="/app?state=login" className="text-indigo-600 font-bold hover:underline">
+        <Link to="/app?state=login" className={paperLink}>
           Back to sign in
         </Link>
       </p>
