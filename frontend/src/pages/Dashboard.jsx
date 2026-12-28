@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import api from "../configs/api";
 import toast from "react-hot-toast";
 import pdfToText from "react-pdftotext";
+import "../utils/pdfWorker";
 
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { useFeatures } from "../hooks/useFeatures";
