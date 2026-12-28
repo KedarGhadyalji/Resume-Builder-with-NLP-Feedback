@@ -45,6 +45,13 @@ try {
   const changed = await call("password", { currentPassword: "second-Passw0rd-x", newPassword: "third-Passw0rd-x" }, login.data.token, "PUT");
   check("password change", changed.status === 200, changed);
 
+  const renewed = await call("refresh", { refreshToken: changed.data.refreshToken });
+  check("refresh token exchanged for new tokens", renewed.status === 200, renewed);
+
+  await call("logout", {}, renewed.data.token);
+  const after = await call("data", undefined, renewed.data.token);
+  check("logout ends the session", after.status === 401, after);
+
   console.log(`\nAll checks passed. You can delete ${email} from your database.`);
 } catch (error) {
   console.log(`FAIL  cannot reach ${API} (${error.cause?.code ?? error.message}). Is the backend running?`);
