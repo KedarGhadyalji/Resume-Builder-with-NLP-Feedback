@@ -38,6 +38,10 @@ export const registerLimiter = makeLimiter({
   name: "REGISTER", max: 10, windowMin: 60,
   message: "Too many sign-ups from this network. Please try again later.",
 });
+export const refreshLimiter = makeLimiter({
+  name: "REFRESH", max: 60, windowMin: 15,
+  message: "Too many session refreshes. Please try again later.",
+});
 export const recoveryLimiter = makeLimiter({
   name: "RECOVERY", max: 15, windowMin: 15,
   message: "Too many account recovery requests. Please try again later.",

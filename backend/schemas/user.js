@@ -35,6 +35,8 @@ export const registerBody = z.object({
 }).superRefine(strong("password"));
 
 // Login only checks shape; password rules apply at registration so old accounts still work.
+export const refreshBody = z.object({ refreshToken: z.string().min(20).max(200) });
+
 export const loginBody = z.object({
   email,
   password: z.string().min(1).max(72),
