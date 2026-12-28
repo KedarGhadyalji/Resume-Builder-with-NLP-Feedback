@@ -129,6 +129,10 @@ const Login = () => {
               At least 10 characters, without your name or email.
             </p>
             <SecurityQuestions value={securityQuestions} onChange={setSecurityQuestions} />
+            <p className="mt-4 text-left text-xs text-slate-500">
+              By creating an account you accept the <Link to="/terms" className="underline">Terms</Link> and{" "}
+              <Link to="/privacy" className="underline">Privacy</Link> page.
+            </p>
           </>
         )}
 
