@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { clearTokens } from "../../utils/session";
 
 const authSlice = createSlice({
   name: "auth",
@@ -15,7 +16,7 @@ const authSlice = createSlice({
     logout: (state) => {
       ((state.token = ""),
         (state.user = null),
-        localStorage.removeItem("token"));
+        clearTokens());
     },
     setLoading: (state, action) => {
       state.loading = action.payload;
