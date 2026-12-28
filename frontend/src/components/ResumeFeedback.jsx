@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, Loader2, ListChecks } from "lucide-react";
+import { CheckCircle2, Loader2, ListChecks } from "lucide-react";
 import api from "../configs/api";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { useFeatures } from "../hooks/useFeatures";
@@ -46,32 +46,17 @@ const Chip = ({ children, tone = "slate" }) => {
   return <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${tones[tone]}`}>{children}</span>;
 };
 
+// A red-pen note in the margin.
 const Finding = ({ f }) => (
-  <li className="text-sm">
-    <div className="flex items-start gap-2">
-      {f.severity === "warn" ? (
-        <AlertTriangle className="size-4 text-amber-500 shrink-0 mt-0.5" />
-      ) : (
-        <Info className="size-4 text-sky-500 shrink-0 mt-0.5" />
-      )}
-      <div>
-        <span className="font-semibold text-slate-700">{RULE_LABELS[f.rule_id] || f.rule_id}: </span>
-        <span className="text-slate-600">{f.message}</span>
-        {f.evidence && (
-          <span className="ml-1 text-xs text-slate-400">(“{f.evidence.matched}”)</span>
-        )}
-        {f.suggestions.length > 0 && (
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-slate-400">
-              {f.rule_id === "weak_verb" ? "Consider (only if accurate):" : "Ideas:"}
-            </span>
-            {f.suggestions.map((s) => (
-              <Chip key={s}>{s}</Chip>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+  <li className="font-mono text-xs leading-relaxed border-l-2 border-pen pl-3 text-pen-dark">
+    <b className="text-ink">{RULE_LABELS[f.rule_id] || f.rule_id}.</b> {f.message}
+    {f.evidence && <span> (“{f.evidence.matched}”)</span>}
+    {f.suggestions.length > 0 && (
+      <span className="block mt-1 text-ink/70">
+        {f.rule_id === "weak_verb" ? "Consider (only if accurate): " : "Ideas: "}
+        {f.suggestions.join(f.rule_id === "weak_verb" ? ", " : " ")}
+      </span>
+    )}
   </li>
 );
 
