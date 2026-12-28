@@ -31,7 +31,7 @@ export const registerBody = z.object({
   name: z.string().trim().min(1).max(100),
   email,
   password,
-  securityQuestions: securityQuestions.optional(), // required once the sign-up screen asks for them
+  securityQuestions,
 }).superRefine(strong("password"));
 
 // Login only checks shape; password rules apply at registration so old accounts still work.

@@ -33,7 +33,8 @@ test("login: only FAILED attempts count, then 429 with Retry-After", async () =>
 
 test("register: every attempt counts", async () => {
   jest.spyOn(User, "findOne").mockResolvedValue({ _id: USER_ID }); // existing email -> 409
-  const reg = () => request(app).post("/api/users/register").send({ name: "A", email: "a@b.co", password: "longenough1" });
+  const reg = () => request(app).post("/api/users/register").send({ name: "A", email: "a@b.co", password: "longenough1",
+    securityQuestions: [{ questionId: "first-pet", answer: "Bruno" }, { questionId: "first-school", answer: "St Mary" }] });
   expect((await reg()).status).toBe(409);
   expect((await reg()).status).toBe(409);
   expectLimited(await reg());

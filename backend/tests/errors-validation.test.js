@@ -65,9 +65,11 @@ describe("error format", () => {
   });
 });
 
+const goodQuestions = [{ questionId: "first-pet", answer: "Bruno" }, { questionId: "first-school", answer: "St Mary" }];
+
 describe("validation", () => {
   test("register: every invalid field is reported with its path", async () => {
-    const res = await request(app).post("/api/users/register").send({ name: "", email: "nope", password: "short" });
+    const res = await request(app).post("/api/users/register").send({ name: "", email: "nope", password: "short", securityQuestions: goodQuestions });
     expect(res.status).toBe(400);
     expect(errorOf(res).code).toBe("VALIDATION_ERROR");
     expect(errorOf(res).details.map((d) => d.path).sort()).toEqual(["body.email", "body.name", "body.password"]);
@@ -138,7 +140,8 @@ describe("validation", () => {
 });
 
 describe("status codes", () => {
-  const goodUser = { name: "Ann", email: "ann@example.com", password: "longenough1" };
+  const goodUser = { name: "Ann", email: "ann@example.com", password: "longenough1",
+    securityQuestions: [{ questionId: "first-pet", answer: "Bruno" }, { questionId: "first-school", answer: "St Mary" }] };
 
   test("register: success 201 never returns the password", async () => {
     jest.spyOn(User, "findOne").mockResolvedValue(null);
