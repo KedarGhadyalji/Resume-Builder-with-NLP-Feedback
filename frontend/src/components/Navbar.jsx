@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import Wordmark from "./Wordmark";
 import api from "../configs/api";
 import { logout } from "../app/features/authSlice";
-import { LogOut, User } from "lucide-react";
 
 const Navbar = () => {
   const { user } = useSelector((state) => state.auth);
@@ -19,39 +18,22 @@ const Navbar = () => {
   };
 
   return (
-    /* Glassmorphism Wrapper */
-    <div className="sticky top-0 z-100 w-full bg-white/70 backdrop-blur-xl border-b border-white/40 shadow-sm">
-      <nav className="flex items-center justify-between max-w-7xl mx-auto px-6 py-3 text-slate-800 transition-all">
-        {/* Logo Section */}
-        <Link to="/" className="flex items-center gap-1 group">
+    <header className="bg-desk text-paper">
+      <nav className="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 py-4 gap-3">
+        <Link to="/app">
           <Wordmark />
         </Link>
-
-        <div className="flex items-center gap-6">
-          {/* User Identity - Quartz Style */}
-          <Link to="/app/account" aria-label="Account settings" className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50/50 border border-slate-100 rounded-2xl hover:border-indigo-300">
-            <div className="size-7 rounded-full bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-200">
-              <User size={14} className="text-white" />
-            </div>
-            <p className="text-sm font-bold text-slate-700 max-sm:hidden">
-              {user?.name || "Guest"}
-            </p>
+        <div className="flex items-center gap-5 text-sm">
+          <Link to="/app/account" aria-label="Account settings" className="underline-offset-4 hover:underline">
+            <span className="max-sm:hidden">{user?.name}</span>
+            <span className="sm:hidden">Account</span>
           </Link>
-
-          {/* Logout Action */}
-          <button
-            onClick={logoutUser}
-            className="group flex items-center gap-2 px-6 py-2 bg-white text-slate-600 text-sm font-bold border border-slate-200 rounded-xl hover:border-red-200 hover:text-red-600 hover:bg-red-50 transition-all duration-300 active:scale-95 shadow-sm"
-          >
-            <LogOut
-              size={16}
-              className="group-hover:-translate-x-0.5 transition-transform"
-            />
-            <span>Logout</span>
+          <button type="button" onClick={logoutUser} className="border border-paper/40 rounded-sm px-4 py-2 hover:border-paper">
+            Logout
           </button>
         </div>
       </nav>
-    </div>
+    </header>
   );
 };
 
