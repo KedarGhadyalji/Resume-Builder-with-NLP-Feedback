@@ -1,0 +1,33 @@
+/* Editor's desk for the signed-in screens. The older indigo and violet classes now mean "red pen".
+   The resume templates use neither colour, so resumes are unaffected. */
+@theme {
+  --color-indigo-50: #fbefed;
+  --color-indigo-100: #f6dbd7;
+  --color-indigo-200: #ecb7b0;
+  --color-indigo-300: #e08e84;
+  --color-indigo-400: #e0584b;
+  --color-indigo-500: #c23b2e;
+  --color-indigo-600: #b23327;
+  --color-indigo-700: #8f1f16;
+  --color-violet-200: #ecb7b0;
+  --color-violet-300: #e08e84;
+  --color-violet-400: #e0584b;
+  --color-violet-500: #c23b2e;
+  --color-violet-600: #b23327;
+}
+
+/* Paper has square corners. */
+.app-sheet {
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+}
+
+/* Templates keep Tailwind's normal corners. */
+.app-sheet #resume-preview {
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+}
