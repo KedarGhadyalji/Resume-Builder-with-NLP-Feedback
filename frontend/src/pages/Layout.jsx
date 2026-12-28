@@ -14,9 +14,12 @@ const Layout = () => {
   return (
     <div>
       {user ? (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-desk pb-10">
           <Navbar />
-          <Outlet />
+          {/* Not positioned, so printing still places the resume at the page corner. */}
+          <main className="app-sheet max-w-7xl min-h-[75vh] mx-auto bg-paper text-ink shadow-2xl">
+            <Outlet />
+          </main>
         </div>
       ) : (
         <Login />
