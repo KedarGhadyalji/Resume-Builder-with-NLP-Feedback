@@ -1,5 +1,5 @@
 // Checks sign-up, password reset and password change against a running backend.
-// Creates one throwaway account. Run with: npm run check:reset (keep `npm run dev` running).
+// Creates one throwaway account and deletes it at the end. Run with: npm run check:reset (keep `npm run dev` running).
 const API = `${process.env.API_URL || "http://localhost:3000"}/api/users`;
 const email = `reset-test-${Date.now()}@example.com`;
 const securityQuestions = [
@@ -52,7 +52,14 @@ try {
   const after = await call("data", undefined, renewed.data.token);
   check("logout ends the session", after.status === 401, after);
 
-  console.log(`\nAll checks passed. You can delete ${email} from your database.`);
+  const again = await call("login", { email, password: "third-Passw0rd-x" });
+  const exported = await call("export", undefined, again.data.token);
+  check("data export", exported.data.account?.email === email, exported);
+
+  const removed = await call("account", { password: "third-Passw0rd-x" }, again.data.token, "DELETE");
+  check("throwaway account deleted", removed.status === 200, removed);
+
+  console.log("\nAll checks passed.");
 } catch (error) {
   console.log(`FAIL  cannot reach ${API} (${error.cause?.code ?? error.message}). Is the backend running?`);
   process.exit(1);
