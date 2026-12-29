@@ -30,7 +30,7 @@ From a reading of the source code. No penetration test has been done.
 | S-06 | Medium | The frontend sends no security headers | Fixed | Security headers in `frontend/vercel.json`; check them after deploying |
 | S-07 | Medium | No account deletion or data export | Fixed | Delete account and data export. Photos uploaded before this change are removed by hand |
 | S-08 | Medium | No security event logging | Fixed | Security events logged as JSON without passwords, emails or tokens |
-| S-09 | Medium | CI has no dependency audit or secret scan | No | Add both |
+| S-09 | Medium | CI has no dependency audit or secret scan | Fixed | Dependency audits, CodeQL and a secret scan |
 | S-10 | Low | Uploads are checked by declared type only | Fixed | File contents are checked |
 | S-11 | Low | No cap on resumes per user | Fixed | 50 resumes per account |
 | S-12 | Low | Registration says when an email is taken | No | Accepted: there is no email verification |
