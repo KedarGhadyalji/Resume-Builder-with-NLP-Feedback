@@ -6,6 +6,7 @@ import { saveTokens } from "../utils/session";
 import { login } from "../app/features/authSlice";
 import { buttonClass } from "../components/AuthShell";
 import Field from "../components/Field";
+import YourData from "../components/account/YourData";
 import SecurityQuestions from "../components/SecurityQuestions";
 import { emptyQuestions } from "../utils/emptyQuestions";
 import { getErrorMessage } from "../utils/getErrorMessage";
@@ -64,6 +65,8 @@ const Account = () => {
         <Field label="Current password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit" className={buttonClass}>Save questions</button>
       </form>
+
+      <YourData />
     </div>
   );
 };
