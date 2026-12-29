@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Throwaway passwords that the check:reset script gives its temporary account"
+regexes = ['''^(first|second|third)-Passw0rd-x$''']
