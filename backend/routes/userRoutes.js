@@ -15,7 +15,8 @@ import {
   startRecovery,
   verifyAnswers,
 } from "../controllers/recoveryController.js";
-import { forgotBody, listQuery, loginBody, registerBody, resetBody, refreshBody, changePasswordBody, setQuestionsBody, verifyBody } from "../schemas/user.js";
+import { deleteAccount, exportData } from "../controllers/accountController.js";
+import { forgotBody, listQuery, loginBody, registerBody, resetBody, refreshBody, deleteAccountBody, changePasswordBody, setQuestionsBody, verifyBody } from "../schemas/user.js";
 
 const userRouter = express.Router();
 
@@ -34,5 +35,8 @@ userRouter.put("/password", recoveryLimiter, protect, validate({ body: changePas
 
 userRouter.post("/refresh", refreshLimiter, validate({ body: refreshBody }), refreshSession);
 userRouter.post("/logout", protect, logoutUser);
+
+userRouter.get("/export", protect, exportData);
+userRouter.delete("/account", recoveryLimiter, protect, validate({ body: deleteAccountBody }), deleteAccount);
 
 export default userRouter;
