@@ -28,7 +28,10 @@ const education = z.object({
   gpa: str(20).optional(),
 });
 const personalInfo = z.object({
-  image: str(2048).optional(),
+  // Only our image host: a public resume must not load trackers from elsewhere.
+  image: str(2048)
+    .refine((url) => !url || url.startsWith("https://ik.imagekit.io/"), "Upload an image instead of linking to another site")
+    .optional(),
   full_name: str(200).optional(),
   profession: str(200).optional(),
   email: str(254).optional(),

@@ -7,7 +7,7 @@ import { authHeader, RESUME_ID } from "./helpers.js";
 const { default: app } = await import("../app.js");
 const { default: Resume } = await import("../models/Resume.js");
 
-test.failing("S-05: an image URL on another host is rejected", async () => {
+test("S-05: an image URL on another host is rejected", async () => {
   jest.spyOn(Resume, "exists").mockResolvedValue({ _id: RESUME_ID });
   jest.spyOn(Resume, "findOneAndUpdate").mockResolvedValue({ _id: RESUME_ID });
   const res = await request(app)
