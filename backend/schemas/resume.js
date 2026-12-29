@@ -42,6 +42,7 @@ const personalInfo = z.object({
 const resumeData = z.object({
   title: str(200).optional(),
   public: z.boolean().optional(),
+  hideContact: z.boolean().optional(),
   template: str(50).optional(),
   accent_color: str(20).optional(),
   professional_summary: str(5000).optional(),

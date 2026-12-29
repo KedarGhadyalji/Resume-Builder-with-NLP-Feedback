@@ -45,6 +45,8 @@ const ResumeSchema = new mongoose.Schema(
         gpa: { type: String },
       },
     ],
+    hideContact: { type: Boolean, default: false }, // for the public link
+    imageFileIds: { type: [String], select: false }, // uploaded photos, so they can be deleted
   },
   { timestamps: true, minimize: false }
 );
