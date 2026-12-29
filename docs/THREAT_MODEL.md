@@ -26,13 +26,13 @@ From a reading of the source code. No penetration test has been done.
 | S-02 | High | No server-side logout or revocation | Fixed | Sessions stored on the server, with logout |
 | S-03 | High | A forgotten password cannot be recovered | Fixed | Two security questions, per-account lockout |
 | S-04 | Medium | Login timing reveals whether an email is registered | Fixed | Unknown emails cost a password comparison too; sign-in is throttled per account |
-| S-05 | Medium | A resume image can be any URL (tracking pixel) | Yes | Allow only the image host |
+| S-05 | Medium | A resume image can be any URL (tracking pixel) | Fixed | Only images on the image host are accepted |
 | S-06 | Medium | The frontend sends no security headers | Fixed | Security headers in `frontend/vercel.json`; check them after deploying |
 | S-07 | Medium | No account deletion or data export | Fixed | Delete account and data export. Photos uploaded before this change are removed by hand |
-| S-08 | Medium | No security event logging | No | Structured logs without secrets |
+| S-08 | Medium | No security event logging | Fixed | Security events logged as JSON without passwords, emails or tokens |
 | S-09 | Medium | CI has no dependency audit or secret scan | No | Add both |
-| S-10 | Low | Uploads are checked by declared type only | No | Check file contents |
-| S-11 | Low | No cap on resumes per user | No | Add a cap |
+| S-10 | Low | Uploads are checked by declared type only | Fixed | File contents are checked |
+| S-11 | Low | No cap on resumes per user | Fixed | 50 resumes per account |
 | S-12 | Low | Registration says when an email is taken | No | Accepted: there is no email verification |
 
 ## Controls
