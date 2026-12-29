@@ -1,3 +1,4 @@
+import { deletePhotos } from "../utils/photos.js";
 import { getImageKit } from "../configs/imageKit.js";
 import Resume from "../models/Resume.js";
 import fs from "fs";
@@ -22,9 +23,10 @@ export const deleteResume = async (req, res) => {
   const deleted = await Resume.findOneAndDelete({
     userId: req.userId,
     _id: req.params.resumeId,
-  });
+  }, { projection: "+imageFileIds" });
   if (!deleted) throw notFound("Resume not found");
 
+  await deletePhotos(deleted.imageFileIds);
   return res.status(200).json({ message: "Resume deleted successfully" });
 };
 
@@ -47,14 +49,18 @@ export const getPublicResumeById = async (req, res) => {
     _id: req.params.resumeId,
   }).select("-userId");
   if (!resume) throw notFound("Resume not found");
+  if (!resume.hideContact) return res.status(200).json({ resume });
 
-  return res.status(200).json({ resume });
+  const shared = resume.toObject();
+  for (const key of ["email", "phone", "location"]) delete shared.personal_info?.[key];
+  return res.status(200).json({ resume: shared });
 };
 
 // PUT: /api/resumes/update  (JSON or multipart with an optional "image" file)
 export const updateResume = async (req, res) => {
   const { resumeId, resumeData } = req.body;
   const image = req.file;
+  let uploadedId;
 
   if (image) {
     // Check ownership before spending ImageKit quota on someone else's resume id
@@ -74,6 +80,7 @@ export const updateResume = async (req, res) => {
         ...resumeData.personal_info,
         image: response.url,
       };
+      uploadedId = response.fileId;
     } catch (error) {
       if (error instanceof AppError) throw error;
       console.error("ImageKit upload error:", error.message);
@@ -91,7 +98,7 @@ export const updateResume = async (req, res) => {
 
   const updatedResume = await Resume.findOneAndUpdate(
     { _id: resumeId, userId: req.userId },
-    { $set: resumeData },
+    { $set: resumeData, ...(uploadedId && { $push: { imageFileIds: uploadedId } }) },
     { returnDocument: "after", runValidators: true },
   );
   if (!updatedResume) throw notFound("Resume not found or unauthorized.");
