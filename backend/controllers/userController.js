@@ -25,6 +25,7 @@ export const registerUser = async (req, res) => {
   });
 
   const tokens = await startSession(newUser._id);
+  securityLog("account_registered", newUser._id);
   newUser.password = undefined;
 
   return res.status(201).json({
@@ -41,10 +42,12 @@ export const loginUser = async (req, res) => {
   const user = await User.findOne({ email });
   const matches = user ? await user.comparePassword(password) : await bcrypt.compare(password, DUMMY_HASH);
   if (!user || !matches) {
+    securityLog("login_failed", user?._id);
     throw unauthorized("Invalid email or password");
   }
 
   const tokens = await startSession(user._id);
+  securityLog("login_succeeded", user._id);
   user.password = undefined;
 
   return res.status(200).json({ message: "Login successful", ...tokens, user });

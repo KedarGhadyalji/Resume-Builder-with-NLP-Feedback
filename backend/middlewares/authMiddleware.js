@@ -1,3 +1,4 @@
+import { securityLog } from "../utils/securityLog.js";
 import jwt from "jsonwebtoken";
 import Session from "../models/Session.js";
 import { unauthorized } from "../utils/AppError.js";
@@ -21,7 +22,10 @@ const protect = async (req, res, next) => {
 
   // The session is deleted by logout and password changes, so those take effect at once.
   const live = decoded.sid && (await Session.exists({ _id: decoded.sid, userId: decoded.userId }));
-  if (!live) return next(unauthorized("Unauthorized: Session ended, please sign in again"));
+  if (!live) {
+    securityLog("session_rejected", decoded.userId);
+    return next(unauthorized("Unauthorized: Session ended, please sign in again"));
+  }
 
   req.sessionId = decoded.sid;
   req.userId = decoded.userId;

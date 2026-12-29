@@ -1,3 +1,4 @@
+import { securityLog } from "../utils/securityLog.js";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import { AppError } from "../utils/AppError.js";
 
@@ -20,7 +21,10 @@ const makeLimiter = ({ name, max, windowMin, message, byUser = false, byEmail = 
     // Per user on authenticated routes (runs after `protect`), otherwise per client IP.
     // Per account on sign-in (runs after validation), so changing networks does not help.
     keyGenerator: (req) => (byEmail ? `email:${req.body.email.toLowerCase()}` : byUser && req.userId ? `user:${req.userId}` : ipKeyGenerator(req.ip)),
-    handler: (req, res, next) => next(new AppError(429, "RATE_LIMITED", message)),
+    handler: (req, res, next) => {
+      securityLog("rate_limited", req.userId, { limiter: name });
+      next(new AppError(429, "RATE_LIMITED", message));
+    },
   });
 };
 
