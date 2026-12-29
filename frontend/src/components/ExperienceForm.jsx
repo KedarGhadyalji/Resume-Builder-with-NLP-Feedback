@@ -1,3 +1,4 @@
+import { confirmAiUse } from "../utils/aiConsent";
 import { Briefcase, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
@@ -41,6 +42,8 @@ const ExperienceForm = ({ data, onChange }) => {
     setGeneratingIndex(index);
     setAiNote("");
     const experience = data[index];
+
+    if (!confirmAiUse()) return;
 
     try {
       const { data: resData } = await api.post(

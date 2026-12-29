@@ -1,3 +1,4 @@
+import { confirmAiUse } from "../utils/aiConsent";
 import { Loader2, Sparkles } from "lucide-react";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
@@ -15,6 +16,8 @@ const ProfessionalSummaryForm = ({ data, onChange, setResumeData }) => {
   const aiOff = features.ai?.enabled === false;
 
   const generateSummary = async () => {
+    if (!confirmAiUse()) return;
+
     try {
       setIsGenerating(true);
       setAiNote("");

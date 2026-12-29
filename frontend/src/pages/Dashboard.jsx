@@ -5,6 +5,7 @@ import api from "../configs/api";
 import toast from "react-hot-toast";
 import ResumeRows from "../components/dashboard/ResumeRows";
 import TitleDialog from "../components/dashboard/TitleDialog";
+import { confirmAiUse } from "../utils/aiConsent";
 import pdfToText from "react-pdftotext";
 import "../utils/pdfWorker";
 
@@ -67,6 +68,7 @@ const Dashboard = () => {
 
   const uploadResume = async (event) => {
     event.preventDefault();
+    if (!confirmAiUse()) return;
     setIsLoading(true);
     try {
       const resumeText = await pdfToText(resume);
