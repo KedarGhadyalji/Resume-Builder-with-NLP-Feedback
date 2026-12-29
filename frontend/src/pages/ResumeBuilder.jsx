@@ -120,6 +120,17 @@ const ResumeBuilder = () => {
     }
   };
 
+  const toggleContact = async () => {
+    const hideContact = !resumeData.hideContact;
+    try {
+      await api.put("/api/resumes/update", { resumeId, resumeData: { hideContact } });
+      setResumeData((previous) => ({ ...previous, hideContact }));
+      toast.success(hideContact ? "Contact details hidden on the public link" : "Contact details shown on the public link");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
   const handleShare = () => {
     const frontendUrl = window.location.href.split("/app/")[0];
     const resumeUrl = frontendUrl + "/view/" + resumeId;
@@ -329,6 +340,12 @@ const ResumeBuilder = () => {
           <div className="lg:col-span-7 max-lg:mt-6">
             <div className="relative w-full">
               <div className="absolute -top-12 left-0 right-0 flex items-center justify-end gap-2">
+                {resumeData.public && (
+                  <label className="flex items-center gap-2 px-2 text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" checked={Boolean(resumeData.hideContact)} onChange={toggleContact} />
+                    Hide email, phone and location
+                  </label>
+                )}
                 {resumeData.public && (
                   <button
                     onClick={handleShare}
