@@ -1,3 +1,6 @@
+import { isAllowedImage } from "../utils/imageType.js";
+import { assertRoomForResume } from "../utils/resumeLimit.js";
+import { securityLog } from "../utils/securityLog.js";
 import { deletePhotos } from "../utils/photos.js";
 import { getImageKit } from "../configs/imageKit.js";
 import Resume from "../models/Resume.js";
@@ -8,6 +11,7 @@ import { AppError, notFound } from "../utils/AppError.js";
 
 // POST: /api/resumes/create
 export const createResume = async (req, res) => {
+  await assertRoomForResume(req.userId);
   const newResume = await Resume.create({
     userId: req.userId,
     title: req.body.title,
@@ -66,6 +70,11 @@ export const updateResume = async (req, res) => {
     // Check ownership before spending ImageKit quota on someone else's resume id
     if (!(await Resume.exists({ _id: resumeId, userId: req.userId }))) {
       throw notFound("Resume not found or unauthorized.");
+    }
+    if (!(await isAllowedImage(image.path))) {
+      fs.unlink(image.path, () => {});
+      securityLog("upload_rejected", req.userId);
+      throw new AppError(415, "UNSUPPORTED_FILE_TYPE", "Only PNG, JPEG or WebP images are allowed.");
     }
     const stream = fs.createReadStream(image.path);
     stream.on("error", () => {}); // a failed read surfaces through the upload call; never crash the process

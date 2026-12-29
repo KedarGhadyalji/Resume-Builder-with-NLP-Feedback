@@ -9,7 +9,7 @@ const { default: app } = await import("../app.js");
 const { default: Resume } = await import("../models/Resume.js");
 const { getImageKit } = await import("../configs/imageKit.js");
 
-const png = Buffer.from("tiny");
+const png = Buffer.from("89504e470d0a1a0a74696e79", "hex"); // PNG signature
 // Count only multer's own temp files (32 hex characters): other test files use the temp folder in parallel.
 const tmpFiles = () => new Set(fs.readdirSync(os.tmpdir()).filter((f) => /^[0-9a-f]{32}$/.test(f)));
 const settle = () => new Promise((r) => setTimeout(r, 150));
