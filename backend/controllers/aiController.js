@@ -1,3 +1,4 @@
+import { assertRoomForResume } from "../utils/resumeLimit.js";
 import Resume from "../models/Resume.js";
 import { complete, parseJsonObject } from "../services/aiProvider.js";
 
@@ -47,6 +48,7 @@ export const enhanceJobDescription = async (req, res) => {
 
 // POST: /api/ai/upload-resume
 export const uploadResume = async (req, res) => {
+  await assertRoomForResume(req.userId); // before spending an AI call
   const { resumeText, title } = req.body;
 
   const userPrompt = `extract data from this resume: ${resumeText}
@@ -105,6 +107,7 @@ export const uploadResume = async (req, res) => {
   const content = Object.fromEntries(
     IMPORTABLE_FIELDS.filter((k) => parsedData[k] !== undefined).map((k) => [k, parsedData[k]]),
   );
+  delete content.personal_info?.image; // a model must not choose an image address
   const newResume = await Resume.create({ ...content, userId: req.userId, title });
   return res.status(201).json({ resumeId: newResume._id });
 };
