@@ -6,8 +6,6 @@ import toast from "react-hot-toast";
 import ResumeRows from "../components/dashboard/ResumeRows";
 import TitleDialog from "../components/dashboard/TitleDialog";
 import { confirmAiUse } from "../utils/aiConsent";
-import pdfToText from "react-pdftotext";
-import "../utils/pdfWorker";
 
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { useFeatures } from "../hooks/useFeatures";
@@ -71,6 +69,9 @@ const Dashboard = () => {
     if (!confirmAiUse()) return;
     setIsLoading(true);
     try {
+      // The PDF reader is large, so it downloads only when someone imports a file.
+      const { default: pdfToText } = await import("react-pdftotext");
+      await import("../utils/pdfWorker");
       const resumeText = await pdfToText(resume);
       const { data } = await api.post(
         "/api/ai/upload-resume",
