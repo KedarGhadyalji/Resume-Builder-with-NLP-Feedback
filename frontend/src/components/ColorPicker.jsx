@@ -41,6 +41,8 @@ const ColorPicker = ({ selectedColor, onChange }) => {
     <div className="relative font-poppins" ref={pickerRef}>
       {/* Trigger Button */}
       <button
+        aria-label="Choose accent colour"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 text-sm font-semibold transition-all px-4 py-2 rounded-xl border active:scale-95 ${
           isOpen

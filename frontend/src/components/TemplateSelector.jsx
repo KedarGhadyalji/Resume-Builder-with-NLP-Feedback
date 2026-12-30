@@ -53,6 +53,8 @@ const TemplateSelector = ({ selectedTemplate, onChange }) => {
     <div className="relative font-poppins" ref={selectorRef}>
       {/* Trigger Button - Quartz Style */}
       <button
+        aria-label="Choose template"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 text-sm font-semibold transition-all px-4 py-2 rounded-xl border active:scale-95 ${
           isOpen
