@@ -74,6 +74,7 @@ const EducationForm = ({ data, onChange }) => {
                   </h4>
                 </div>
                 <button
+                  aria-label="Remove this education"
                   onClick={() => removeEducation(index)}
                   className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                 >
@@ -87,7 +88,7 @@ const EducationForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Institution
                   </label>
-                  <input
+                  <input aria-label="Institution"
                     value={education.institution || ""}
                     onChange={(e) =>
                       updateEducation(index, "institution", e.target.value)
@@ -102,7 +103,7 @@ const EducationForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Degree
                   </label>
-                  <input
+                  <input aria-label="Degree"
                     value={education.degree || ""}
                     onChange={(e) =>
                       updateEducation(index, "degree", e.target.value)
@@ -117,7 +118,7 @@ const EducationForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Field of Study
                   </label>
-                  <input
+                  <input aria-label="Field of Study"
                     value={education.field || ""}
                     onChange={(e) =>
                       updateEducation(index, "field", e.target.value)
@@ -132,7 +133,7 @@ const EducationForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Graduation Date
                   </label>
-                  <input
+                  <input aria-label="Graduation Date"
                     value={education.graduation_date || ""}
                     onChange={(e) =>
                       updateEducation(index, "graduation_date", e.target.value)
@@ -147,7 +148,7 @@ const EducationForm = ({ data, onChange }) => {
                 <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                   GPA (Optional)
                 </label>
-                <input
+                <input aria-label="GPA (Optional)"
                   value={education.gpa || ""}
                   onChange={(e) =>
                     updateEducation(index, "gpa", e.target.value)

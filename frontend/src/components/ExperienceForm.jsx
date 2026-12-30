@@ -114,6 +114,7 @@ const ExperienceForm = ({ data, onChange }) => {
                   </h4>
                 </div>
                 <button
+                  aria-label="Remove this position"
                   onClick={() => removeExperience(index)}
                   className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                 >
@@ -127,7 +128,7 @@ const ExperienceForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Company
                   </label>
-                  <input
+                  <input aria-label="Company"
                     value={experience.company || ""}
                     onChange={(e) =>
                       updateExperience(index, "company", e.target.value)
@@ -142,7 +143,7 @@ const ExperienceForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Position
                   </label>
-                  <input
+                  <input aria-label="Position"
                     value={experience.position || ""}
                     onChange={(e) =>
                       updateExperience(index, "position", e.target.value)
@@ -157,7 +158,7 @@ const ExperienceForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Start Date
                   </label>
-                  <input
+                  <input aria-label="Start Date"
                     value={experience.start_date || ""}
                     onChange={(e) =>
                       updateExperience(index, "start_date", e.target.value)
@@ -171,7 +172,7 @@ const ExperienceForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     End Date
                   </label>
-                  <input
+                  <input aria-label="End Date"
                     value={experience.end_date || ""}
                     onChange={(e) =>
                       updateExperience(index, "end_date", e.target.value)
@@ -227,7 +228,7 @@ const ExperienceForm = ({ data, onChange }) => {
                     ENHANCE WITH AI
                   </button>
                 </div>
-                <textarea
+                <textarea aria-label="Job Description"
                   value={experience.description || ""}
                   onChange={(e) =>
                     updateExperience(index, "description", e.target.value)
