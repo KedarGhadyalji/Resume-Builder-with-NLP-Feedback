@@ -1,3 +1,4 @@
+import SkipLink from "../SkipLink";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Wordmark from "../Wordmark";
@@ -13,6 +14,7 @@ const SiteLayout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-desk text-paper font-sans">
+      <SkipLink />
       <header className="max-w-6xl mx-auto px-6 py-7 flex justify-between items-center gap-4">
         <Link to="/" className={focusRing}>
           <Wordmark />
@@ -21,7 +23,7 @@ const SiteLayout = ({ children }) => {
           Sign in
         </Link>
       </header>
-      <main className="max-w-6xl mx-auto px-6">{children}</main>
+      <main id="main" className="max-w-6xl mx-auto px-6">{children}</main>
       <footer className="max-w-6xl mx-auto px-6 py-8 border-t border-paper/15 font-mono text-xs text-sage flex flex-wrap gap-x-6 gap-y-2">
         <Link to="/privacy" className={link}>Privacy</Link>
         <Link to="/terms" className={link}>Terms</Link>
