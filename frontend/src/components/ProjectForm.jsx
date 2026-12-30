@@ -72,6 +72,7 @@ const ProjectForm = ({ data, onChange }) => {
                   </h4>
                 </div>
                 <button
+                  aria-label="Remove this project"
                   onClick={() => removeProject(index)}
                   className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                 >
@@ -85,7 +86,7 @@ const ProjectForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Project Name
                   </label>
-                  <input
+                  <input aria-label="Project Name"
                     value={project.name || ""}
                     onChange={(e) =>
                       updateProject(index, "name", e.target.value)
@@ -100,7 +101,7 @@ const ProjectForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Project Type
                   </label>
-                  <input
+                  <input aria-label="Project Type"
                     value={project.type || ""}
                     onChange={(e) =>
                       updateProject(index, "type", e.target.value)
@@ -115,7 +116,7 @@ const ProjectForm = ({ data, onChange }) => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
                     Description
                   </label>
-                  <textarea
+                  <textarea aria-label="Description"
                     rows={4}
                     value={project.description || ""}
                     onChange={(e) =>

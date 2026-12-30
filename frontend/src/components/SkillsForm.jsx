@@ -63,7 +63,8 @@ const SkillsForm = ({ data, onChange }) => {
             >
               {skill}
               <button
-                onClick={() => removeSkill(index)}
+                aria-label="Remove skill"
+                  onClick={() => removeSkill(index)}
                 className="text-indigo-400 hover:text-rose-500 transition-colors"
               >
                 <X className="size-3.5 stroke-3" />
