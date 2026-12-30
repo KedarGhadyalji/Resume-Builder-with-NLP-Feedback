@@ -1,21 +1,23 @@
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
-import Contact from "./pages/Contact";
-import Layout from "./pages/Layout";
-import Dashboard from "./pages/Dashboard";
-import ResumeBuilder from "./pages/ResumeBuilder";
-import Preview from "./pages/Preview";
-import Account from "./pages/Account";
-import ForgotPassword from "./pages/ForgotPassword";
 import { useDispatch } from "react-redux";
 import api from "./configs/api";
 import { login, setLoading } from "./app/features/authSlice";
 import { Toaster } from "react-hot-toast";
 
 import { getErrorMessage } from "./utils/getErrorMessage";
+// Each page loads when first visited. Home is in the first download.
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Layout = lazy(() => import("./pages/Layout"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const ResumeBuilder = lazy(() => import("./pages/ResumeBuilder"));
+const Preview = lazy(() => import("./pages/Preview"));
+const Account = lazy(() => import("./pages/Account"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+
 const App = () => {
   const dispatch = useDispatch();
 
@@ -52,6 +54,7 @@ const App = () => {
   return (
     <>
       <Toaster />
+      <Suspense fallback={<p role="status" className="p-8 font-mono text-sm">Loading…</p>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="app" element={<Layout />}>
@@ -65,6 +68,7 @@ const App = () => {
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="view/:resumeId" element={<Preview />} />
       </Routes>
+      </Suspense>
     </>
   );
 };
