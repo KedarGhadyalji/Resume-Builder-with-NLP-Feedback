@@ -31,3 +31,36 @@
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
 }
+
+/* Accessibility: a visible focus ring everywhere, and no motion for people who ask for none. */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Faint greys were too light to read on paper. */
+.app-sheet {
+  --color-slate-400: #5b6675;
+  --color-slate-500: #4a5565;
+  --color-gray-400: #5b6470;
+  --color-gray-500: #4a5260;
+}
+
+/* Templates keep Tailwind's normal greys. */
+.app-sheet #resume-preview {
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-gray-400: oklch(70.7% 0.022 261.325);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+}
