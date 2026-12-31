@@ -32,6 +32,17 @@ export const setClientForTests = (client) => {
   injected = client;
 };
 
+// The SDK reports some providers' errors (Gemini's are wrapped in an array) as "(no body)",
+// so log the reply itself. The key is removed in case a provider repeats it.
+const loggingFetch = (apiKey) => async (url, init) => {
+  const response = await fetch(url, init);
+  if (!response.ok) {
+    const body = await response.clone().text().catch(() => "");
+    console.error("AI provider replied:", response.status, body.replaceAll(apiKey, "[key]").slice(0, 600));
+  }
+  return response;
+};
+
 const getClient = (c) => {
   if (injected) return injected;
   const key = JSON.stringify([c.apiKey, c.baseURL, c.timeoutMs, c.maxRetries]);
@@ -43,6 +54,7 @@ const getClient = (c) => {
         baseURL: c.baseURL,
         timeout: c.timeoutMs,
         maxRetries: c.maxRetries,
+        fetch: loggingFetch(c.apiKey),
       }),
     };
   }
