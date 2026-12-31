@@ -77,10 +77,15 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
         }
         keywords = keyword_rules.match(req.job_description, sections_text)
 
+    summary_review = None
+    sentences = bullet_rules.split_sentences(req.sections.summary)
+    if sentences:
+        summary_review = bullet_rules.review_summary(req.sections.summary, nlp.tag_texts(sentences), sentences)
+
     by_rule = Counter(f.rule_id for r in results for f in r.findings)
     return AnalyzeResponse(
         analyzer_version=config.ANALYZER_VERSION, rules_version=config.RULES_VERSION, mode=nlp.mode(),
         summary=Summary(bullets_analyzed=len(results),
                         bullets_with_findings=sum(1 for r in results if r.findings),
                         findings_by_rule=dict(by_rule)),
-        bullets=results, keywords=keywords)
+        bullets=results, keywords=keywords, summary_review=summary_review)
