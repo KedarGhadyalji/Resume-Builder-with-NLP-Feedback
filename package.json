@@ -1,12 +1,13 @@
 {
   "name": "resume-builder-with-nlp-feedback",
   "private": true,
-  "description": "Runs the frontend and backend together during development.",
+  "description": "Runs the frontend, backend and analyzer together during development.",
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names backend,frontend --prefix-colors cyan,magenta \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev": "concurrently --kill-others-on-fail --names backend,frontend,analyzer --prefix-colors cyan,magenta,yellow \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\" \"node scripts/dev-analyzer.mjs\"",
     "install:all": "npm install --prefix backend && npm install --prefix frontend",
-    "test": "npm test --prefix backend",
-    "lint": "npm run lint --prefix frontend"
+    "test": "npm test --prefix backend && node --test scripts/dev-analyzer.test.mjs",
+    "lint": "npm run lint --prefix frontend",
+    "setup:analyzer": "node scripts/dev-analyzer.mjs --setup"
   },
   "engines": {
     "node": ">=20.19.0"
