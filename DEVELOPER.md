@@ -39,7 +39,7 @@ Guiding idea (**Inferred** from the structure): every optional dependency (AI, a
 | `docs/` | Deployment, analyzer, measurements, security | |
 | `.github/workflows` | CI, audit, CodeQL, secret scan | |
 
-`backend/scripts/check-reset.js` checks a running API. `analyzer/scripts` measures the service and regenerates the before/after examples. The root `package.json` only runs both apps together.
+`backend/scripts/check-reset.js` checks a running API. `analyzer/scripts` measures the service and regenerates the before/after examples. The root `package.json` runs the three processes together, using `scripts/dev-analyzer.mjs` for the analyzer.
 
 ## 3. Architecture overview
 
@@ -481,18 +481,11 @@ Needs Node >= 20.19, Python 3.11 or newer, and a MongoDB instance or Atlas clust
 npm install && npm run install:all        # root and both apps
 cp backend/.env.sample backend/.env       # fill MONGODB_URI and JWT_SECRET
 echo 'VITE_BASE_URL=http://localhost:3000' > frontend/.env
-npm run dev                               # API on 3000, app on 5173
+npm run setup:analyzer                    # once: analyzer/.venv and its packages
+npm run dev                               # API 3000, app 5173, analyzer 8000
 ```
 
-Feedback needs the analyzer in a second terminal, plus `ANALYZER_URL=http://localhost:8000` and a matching `ANALYZER_API_KEY` in `backend/.env`:
-
-```bash
-cd analyzer
-python -m venv .venv
-source .venv/bin/activate    # Windows Git Bash: source .venv/Scripts/activate
-pip install -r requirements-dev.txt
-ANALYZER_API_KEY=local-dev-key python -m uvicorn app.main:app --port 8000
-```
+Feedback needs `ANALYZER_URL=http://localhost:8000` and an `ANALYZER_API_KEY` in `backend/.env`. `scripts/dev-analyzer.mjs` runs the venv's Python directly, passes it the `ANALYZER_*` values from that file and reloads on changes in `analyzer/app`. It skips the analyzer when it is switched off or remote. A failure is printed and the other two processes keep running. If the project folder is renamed, delete `analyzer/.venv` and run setup again.
 
 No migrations or seed data exist.
 
@@ -533,7 +526,7 @@ Planned: Vercel (static), two Render free web services, MongoDB Atlas, optional 
 | Command (from) | Purpose | Verified |
 |---|---|---|
 | `npm run install:all` (root) | Install both apps | no |
-| `npm run dev` (root) | Run API and app | by owner |
+| `npm run dev` (root) | Run API, app and analyzer | by owner |
 | `npm start` (backend) | Run API without reload | yes |
 | `npm test` (root or backend) | Jest | yes |
 | `npm run check:reset` (backend) | Live account check; creates and deletes one account | by owner |
