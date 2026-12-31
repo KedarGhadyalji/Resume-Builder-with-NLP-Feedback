@@ -159,4 +159,5 @@ Sign-up asks two security questions, used by **Forgot password**. Change your pa
 ## More
 
 - [Security policy](SECURITY.md) and [threat model](docs/THREAT_MODEL.md)
-`Resume-Builder-with-NLP-Feedback_DEVELOPER.md` is the original developer reference. It predates the hardening work; see the note at its top for what changed.
+- [Security report](docs/SECURITY_REPORT.md): what was fixed and what risks remain
+[DEVELOPER.md](DEVELOPER.md) is the developer handbook: architecture, API, configuration and troubleshooting.
