@@ -1,7 +1,7 @@
 import os
 
 ANALYZER_VERSION = "0.1.0"
-RULES_VERSION = "1"
+RULES_VERSION = "2"
 
 
 def _int(name: str, default: int) -> int:
@@ -14,6 +14,8 @@ def _int(name: str, default: int) -> int:
 # Thresholds are starting points, not standards: tune them against real resume bullets.
 MIN_WORDS = _int("ANALYZER_MIN_WORDS", 6)
 MAX_WORDS = _int("ANALYZER_MAX_WORDS", 30)
+SUMMARY_MIN_WORDS = _int("ANALYZER_SUMMARY_MIN_WORDS", 15)
+SUMMARY_MAX_WORDS = _int("ANALYZER_SUMMARY_MAX_WORDS", 80)
 MAX_COMMAS = _int("ANALYZER_MAX_COMMAS", 3)
 MAX_BULLETS = _int("ANALYZER_MAX_BULLETS", 300)
 MAX_KEYWORDS = _int("ANALYZER_MAX_KEYWORDS", 25)
