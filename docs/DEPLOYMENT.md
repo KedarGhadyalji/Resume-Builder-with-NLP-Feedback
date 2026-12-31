@@ -56,6 +56,7 @@ Environment: `ANALYZER_API_KEY` (a long random value; the same one goes to the A
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional; your OpenAI-compatible provider. Omit all three to run without AI |
 | `ANALYZER_URL` | The analyzer's public `https://…onrender.com` URL |
 | `ANALYZER_API_KEY` | Same value as on the analyzer |
+| `MAX_RESUMES` | Optional; resumes per account, default 50 |
 
 The server refuses to start (and logs why) if `MONGODB_URI` is missing, `JWT_SECRET` is shorter than 32 characters, or the database can't be reached within 10 seconds.
 
@@ -88,6 +89,14 @@ What that means here:
 - **Memory.** Measured locally the analyzer peaked at about 182 MB in spaCy mode ([MEASUREMENTS.md](MEASUREMENTS.md)), but that is not a Render measurement. Watch Render's memory graph after deploy; switch to lite mode if it climbs.
 - A keep-alive pinger would avoid cold starts but isn't included; whether to use one is your call (it uses free instance hours).
 
+## After deploying
+
+- Run the account check against the live API: `cd backend && API_URL=https://<your-api> npm run check:reset`. It creates a throwaway account and deletes it.
+- Open the site, press F12 and check the Console for "Content Security Policy" messages while you sign in, upload a photo and import a PDF.
+- Run the response headers through a checker such as securityheaders.com.
+- On GitHub, turn on **private vulnerability reporting** (Settings, Code security), which the Contact page links to.
+- Atlas creates the session expiry index on first use; confirm the `sessions` collection has an index on `expiresAt`.
+
 ## Pre-flight checklist
 
 - [ ] Atlas user and network access set; connection string has no database name
@@ -100,5 +109,5 @@ What that means here:
 - [ ] `GET <api>/api/features` shows what you expect for `ai` and `analyzer`
 - [ ] Register, create a resume, save, open the public link, run the Feedback tab
 - [ ] With `AI_ENABLED=false`: AI buttons are disabled with a notice, Feedback still works
-- [ ] Print a resume longer than one page to PDF and check it isn't clipped (not yet tested)
+- [ ] Print a long resume in each template you use and check the page breaks
 - [ ] `TRUST_PROXY` verified as described above
