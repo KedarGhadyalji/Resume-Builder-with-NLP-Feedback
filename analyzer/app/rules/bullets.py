@@ -5,7 +5,7 @@ from .. import config
 from ..lexicon import (LEAD_SKIP, METRIC_PROMPTS, OUTCOME_VERBS, QUANTITY_WORDS, VERSION_WORDS,
                        WEAK_PHRASES)
 from ..nlp import Tok, lite_lemma, looks_like_participle
-from ..schemas import Evidence, Finding
+from ..schemas import Evidence, Finding, SummaryReview
 
 _GLYPHS = re.compile(r"^[\s\-\*•·▪●◦‣–—>]+|^\(?\d{1,2}[.)]\s+")
 _NUM = re.compile(r"(?<![A-Za-z0-9.])([$€£₹])?\d[\d,]*(?:\.\d+)?\s?(%|x|k|m|b|bn|\+)?(?![A-Za-z0-9])", re.I)
@@ -132,6 +132,39 @@ def analyze_bullet(text: str, toks: list[Tok]) -> tuple[list[Finding], int]:
         findings.append(metric)
     findings += _quality(text, toks, word_count)
     return findings, word_count
+
+
+def review_summary(text: str, tagged: list[list[Tok]], sentences: list[str]) -> SummaryReview:
+    """A summary is prose, so only wording checks apply per sentence, plus one length and one figure check."""
+    findings: list[Finding] = []
+    offset = 0
+    for sentence, toks in zip(sentences, tagged):
+        offset = text.index(sentence, offset)
+        found = [_weak_phrase(sentence, toks) or _passive(sentence, toks)]
+        found += [f for f in _quality(sentence, toks, config.MIN_WORDS) if f.rule_id == "first_person"]
+        for finding in filter(None, found):
+            if finding.evidence:  # make the position relative to the whole summary
+                finding.evidence.start += offset
+                finding.evidence.end += offset
+            findings.append(finding)
+        offset += len(sentence)
+
+    word_count = sum(1 for toks in tagged for t in toks if t.is_word)
+    if word_count < config.SUMMARY_MIN_WORDS:
+        findings.append(Finding(rule_id="too_short", severity="warn",
+                                message=f"Only {word_count} words. Say what you do, your strongest skills and what you want next."))
+    if word_count > config.SUMMARY_MAX_WORDS:
+        findings.append(Finding(rule_id="too_long", severity="warn",
+                                message=f"{word_count} words is long for a summary. Keep your most relevant points."))
+    if not _has_metric([t for toks in tagged for t in toks], text):
+        findings.append(Finding(rule_id="missing_metric", severity="info",
+                                message="No figure mentioned. Add one, such as years of experience, only if it is true.",
+                                suggestions=[]))
+    return SummaryReview(word_count=word_count, findings=findings)
+
+
+def split_sentences(text: str) -> list[str]:
+    return [s.strip() for s in _SENTENCES.split(text) if s.strip()]
 
 
 def repeated_openers(bullets: list[tuple[str, list[Tok]]]) -> dict[int, Finding]:
