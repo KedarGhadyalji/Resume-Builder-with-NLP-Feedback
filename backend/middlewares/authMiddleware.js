@@ -16,7 +16,7 @@ const protect = async (req, res, next) => {
       algorithms: ["HS256"],
     });
   } catch (error) {
-    console.error("Auth Middleware Error:", error.message);
+    securityLog("token_rejected", undefined, { reason: error.name });
     return next(unauthorized("Unauthorized: Invalid token"));
   }
 
