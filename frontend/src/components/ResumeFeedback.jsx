@@ -47,7 +47,7 @@ const Chip = ({ children, tone = "slate" }) => {
 };
 
 // A red-pen note in the margin.
-const Finding = ({ f }) => (
+export const Finding = ({ f }) => (
   <li className="font-mono text-xs leading-relaxed border-l-2 border-pen pl-3 text-pen-dark">
     <b className="text-ink">{RULE_LABELS[f.rule_id] || f.rule_id}.</b> {f.message}
     {f.evidence && <span> (“{f.evidence.matched}”)</span>}
@@ -136,7 +136,6 @@ const ResumeFeedback = ({ resumeData }) => {
 
   return (
     <div className="space-y-5">
-      {features.ai?.enabled === false && <AiNotice />}
       {features.analyzer?.enabled === false && (
         <AiNotice message="Resume feedback is not set up on this server." />
       )}
