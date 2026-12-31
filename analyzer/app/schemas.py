@@ -45,6 +45,11 @@ class BulletResult(BaseModel):
     findings: list[Finding]
 
 
+class SummaryReview(BaseModel):
+    word_count: int
+    findings: list[Finding]
+
+
 class KeywordHit(BaseModel):
     term: str
     weight: float
@@ -74,3 +79,4 @@ class AnalyzeResponse(BaseModel):
     summary: Summary
     bullets: list[BulletResult]
     keywords: KeywordResult | None = None
+    summary_review: SummaryReview | None = None  # None when the resume has no summary
