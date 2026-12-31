@@ -68,18 +68,13 @@ cd ..
 # 2. Install and start the frontend and the backend together
 npm install                            # installs the helper that runs both
 npm run install:all                    # installs backend/ and frontend/ packages
-npm run dev                            # backend on :3000, frontend on http://localhost:5173
-#   or one at a time:  (cd backend && npm run dev)   (cd frontend && npm run dev)
-
-# 3. Analyzer (optional but recommended)
-cd analyzer && python -m venv .venv && source .venv/bin/activate   # Windows Git Bash: source .venv/Scripts/activate
-pip install -r requirements.txt       # includes the pinned en_core_web_sm model
-ANALYZER_API_KEY=choose-a-long-random-value uvicorn app.main:app --port 8000
-# then in backend/.env:  ANALYZER_URL=http://localhost:8000  and the same ANALYZER_API_KEY
-#
-# If spaCy will not install (for example on a very new Python version), the analyzer still works in
-# lite mode: pip install fastapi uvicorn   (GET /health then reports "mode": "lite")
+# 3. Analyzer (optional): in backend/.env set ANALYZER_URL=http://localhost:8000
+#    and ANALYZER_API_KEY to any long random value
+npm run setup:analyzer                 # once: creates analyzer/.venv and installs its packages
+npm run dev                            # backend :3000, frontend http://localhost:5173, analyzer :8000
 ```
+
+If spaCy will not install, setup falls back to lite mode. If the analyzer cannot start, `npm run dev` says why and keeps the frontend and backend running.
 
 Without an AI key the app still runs; without the analyzer the Feedback tab shows that it isn't available. Both are optional.
 
