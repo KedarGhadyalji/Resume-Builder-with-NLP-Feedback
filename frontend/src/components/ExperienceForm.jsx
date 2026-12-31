@@ -1,20 +1,8 @@
-import { confirmAiUse } from "../utils/aiConsent";
-import { Briefcase, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
-import React, { useState } from "react";
-import { useSelector } from "react-redux";
-import api from "../configs/api";
-import toast from "react-hot-toast";
+import { Briefcase, Plus, Trash2 } from "lucide-react";
+import React from "react";
+import QuickCheck from "./QuickCheck";
 
-import { getErrorMessage } from "../utils/getErrorMessage";
-import { isAiError, useFeatures } from "../hooks/useFeatures";
-import AiNotice from "./AiNotice";
 const ExperienceForm = ({ data, onChange }) => {
-  const { token } = useSelector((state) => state.auth);
-  const [generatingIndex, setGeneratingIndex] = useState(-1);
-  const features = useFeatures();
-  const [aiNote, setAiNote] = useState("");
-  const aiOff = features.ai?.enabled === false;
-
   const addExperience = () => {
     const newExperience = {
       company: "",
@@ -38,36 +26,8 @@ const ExperienceForm = ({ data, onChange }) => {
     onChange(updated);
   };
 
-  const generateDescription = async (index) => {
-    setGeneratingIndex(index);
-    setAiNote("");
-    const experience = data[index];
-
-    if (!confirmAiUse()) return;
-
-    try {
-      const { data: resData } = await api.post(
-        "api/ai/enhance-job-desc",
-        {
-          content: experience.description,
-          position: experience.position,
-          company: experience.company,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }, // Standardized bearer token
-      );
-      updateExperience(index, "description", resData.enhancedContent);
-      toast.success("AI Enhancement complete!");
-    } catch (error) {
-      if (isAiError(error)) setAiNote(getErrorMessage(error));
-      else toast.error(getErrorMessage(error));
-    } finally {
-      setGeneratingIndex(-1);
-    }
-  };
-
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {(aiOff || aiNote) && <AiNotice message={aiNote} />}
       {/* Header Section */}
       <div className="flex items-center justify-between">
         <div>
@@ -203,30 +163,12 @@ const ExperienceForm = ({ data, onChange }) => {
                 </span>
               </label>
 
-              {/* Description & AI Button */}
+              {/* Description and wording check */}
               <div className="mt-6 space-y-3">
                 <div className="flex items-center justify-between px-1">
                   <label className="text-[10px] font-bold text-slate-400 uppercase">
                     Job Description
                   </label>
-                  <button
-                    onClick={() => generateDescription(index)}
-                    disabled={
-                      aiOff ||
-                      generatingIndex === index ||
-                      !experience.description?.trim() ||
-                      !experience.position ||
-                      !experience.company
-                    }
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-violet-50 text-violet-600 rounded-lg hover:bg-violet-600 hover:text-white transition-all duration-300 disabled:opacity-40 shadow-sm border border-violet-100"
-                  >
-                    {generatingIndex === index ? (
-                      <Loader2 className="size-3 animate-spin" />
-                    ) : (
-                      <Sparkles className="size-3" />
-                    )}
-                    ENHANCE WITH AI
-                  </button>
                 </div>
                 <textarea aria-label="Job Description"
                   value={experience.description || ""}
@@ -235,7 +177,11 @@ const ExperienceForm = ({ data, onChange }) => {
                   }
                   rows={4}
                   className="w-full text-sm px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all resize-none"
-                  placeholder="Describe your key responsibilities and impact..."
+                  placeholder="Describe your key responsibilities and impact, one bullet per line..."
+                />
+                <QuickCheck
+                  text={experience.description || ""}
+                  sections={{ experience: [{ id: "one", description: experience.description || "" }] }}
                 />
               </div>
             </div>
