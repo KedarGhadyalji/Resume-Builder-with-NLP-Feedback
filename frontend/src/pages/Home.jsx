@@ -13,7 +13,7 @@ const Home = () => (
         </h1>
         <p className="text-lg mt-6 mb-8 max-w-prose opacity-85">
           Write your resume, then run the check. It flags weak verbs, passive voice, missing results and job-posting
-          keywords, and tells you why. It works without AI.
+          keywords, and tells you why. Our own rules do the checking, with no outside AI.
         </p>
         <div className="flex flex-wrap items-center gap-6">
           <Link to="/app?state=register" className={`bg-pen-light text-desk font-semibold px-6 py-3.5 rounded-sm ${focusRing}`}>
