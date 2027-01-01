@@ -5,7 +5,7 @@ From a reading of the source code. No penetration test has been done.
 ## What we protect
 - Accounts: password hashes and session tokens.
 - Resume data: name, email, phone, location, work and education history, photo.
-- Server secrets and the AI quota.
+- Server secrets and the analyzer key.
 
 ## Trust boundaries
 | Boundary | What crosses it |
@@ -13,7 +13,6 @@ From a reading of the source code. No penetration test has been done.
 | Browser to API | Credentials, resume data, uploads (all untrusted) |
 | API to MongoDB | All stored data |
 | API to analyzer | Resume text, protected by a shared key |
-| API to AI provider | Resume text leaves our systems |
 | API to ImageKit | Profile photos |
 | Public resume link | Anyone with the link sees the resume, including contact details |
 
