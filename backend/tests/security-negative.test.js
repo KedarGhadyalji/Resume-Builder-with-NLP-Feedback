@@ -17,7 +17,7 @@ const PROTECTED = [
   ["post", "/api/users/logout"],
   ["post", "/api/resumes/create"],
   ["put", "/api/resumes/update"],
-  ["post", "/api/ai/upload-resume"],
+  ["post", "/api/resumes/import"],
   ["post", "/api/analysis"],
 ];
 
