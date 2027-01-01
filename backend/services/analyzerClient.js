@@ -16,14 +16,14 @@ const timeoutMs = () => {
 
 // Returns the analyzer's JSON. Failures become AppErrors with stable codes:
 //   ANALYZER_DISABLED 503 | ANALYZER_TIMEOUT 504 | ANALYZER_UNAVAILABLE 502 | PAYLOAD_TOO_LARGE 413
-export const analyze = async (payload) => {
+const post = async (path, payload) => {
   if (!isAnalyzerEnabled()) {
     throw new AppError(503, "ANALYZER_DISABLED", "Resume feedback is not available right now.");
   }
 
   let response;
   try {
-    response = await fetch(`${process.env.ANALYZER_URL.replace(/\/$/, "")}/v1/analyze`, {
+    response = await fetch(`${process.env.ANALYZER_URL.replace(/\/$/, "")}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-Key": process.env.ANALYZER_API_KEY },
       body: JSON.stringify(payload),
@@ -51,3 +51,6 @@ export const analyze = async (payload) => {
     throw new AppError(502, "ANALYZER_UNAVAILABLE", "The feedback service returned an unexpected response.");
   }
 };
+
+export const analyze = (payload) => post("/v1/analyze", payload);
+export const parseResume = (text) => post("/v1/parse", { text });
