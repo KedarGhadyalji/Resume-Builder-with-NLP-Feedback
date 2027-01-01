@@ -3,7 +3,6 @@ import { CheckCircle2, Loader2, ListChecks } from "lucide-react";
 import api from "../configs/api";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { useFeatures } from "../hooks/useFeatures";
-import AiNotice from "./AiNotice";
 
 const RULE_LABELS = {
   weak_verb: "Weak verb",
@@ -137,7 +136,7 @@ const ResumeFeedback = ({ resumeData }) => {
   return (
     <div className="space-y-5">
       {features.analyzer?.enabled === false && (
-        <AiNotice message="Resume feedback is not set up on this server." />
+        <p role="status" className="text-sm text-pen-dark">Resume feedback is not set up on this server.</p>
       )}
 
       <div className="space-y-2">
