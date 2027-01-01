@@ -42,7 +42,7 @@ const personalInfo = z.object({
 });
 
 // Unknown keys (_id, userId, __v, timestamps, anything else) are stripped, so a client can't set them.
-const resumeData = z.object({
+export const resumeData = z.object({
   title: str(200).optional(),
   public: z.boolean().optional(),
   hideContact: z.boolean().optional(),
@@ -67,6 +67,10 @@ const parseJsonString = (v, ctx) => {
   }
 };
 
+export const importBody = z.object({
+  title: str(200).trim().optional(),
+  resumeText: z.string().trim().min(1).max(60000),
+});
 export const resumeIdParams = z.object({ resumeId: objectId });
 export const createBody = z.object({ title: str(200).trim().optional() });
 export const updateBody = z.object({
