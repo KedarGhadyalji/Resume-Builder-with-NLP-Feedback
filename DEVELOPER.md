@@ -8,7 +8,7 @@ Written 30 December 2026 from the source code. Evidence labels: **Verified** mea
 
 ## 1. Project overview
 
-A web app for writing resumes, previewing them in six templates, printing them to PDF and getting feedback on the wording. Its distinguishing part is a **rule-based analyzer** that explains what is weak in each bullet and works without any AI. AI rewriting and PDF import are optional extras.
+A web app for writing resumes, previewing them in six templates, printing them to PDF and getting feedback on the wording. Its distinguishing part is a **rule-based analyzer** that explains what is weak in each bullet and uses no external AI. The same service sorts imported PDF text into resume fields.
 
 Actors: a signed-in **owner** who edits their own resumes, and an anonymous **visitor** who opens a public resume link. There is no administrator role.
 
@@ -19,7 +19,7 @@ Actors: a signed-in **owner** who edits their own resumes, and an anonymous **vi
 | Feedback service | `analyzer/` | Python 3.11 in CI, FastAPI, spaCy 3.8 with `en_core_web_sm` |
 | Data | MongoDB | database `resume-builder` (name fixed in `configs/db.js`) |
 
-Guiding idea (**Inferred** from the structure): every optional dependency (AI, analyzer, image host) can be missing and the rest still works.
+Guiding idea (**Inferred** from the structure): every optional dependency (analyzer, image host) can be missing and the rest still works.
 
 ## 2. Repository structure
 
@@ -29,7 +29,7 @@ Guiding idea (**Inferred** from the structure): every optional dependency (AI, a
 | `backend/controllers` | One function per endpoint; database calls live here | Input parsing |
 | `backend/schemas` | Zod rules for every input | Database access |
 | `backend/middlewares` | Auth, validation, rate limits, errors | Feature logic |
-| `backend/services` | Clients for the AI provider and analyzer | Express objects |
+| `backend/services` | Client for the analyzer | Express objects |
 | `backend/utils` | Small shared helpers (sessions, photos, passwords, limits, logging) | Route handling |
 | `backend/models` | Mongoose schemas | |
 | `frontend/src/pages` | One component per route | Shared widgets |
@@ -48,7 +48,6 @@ flowchart LR
   B["Browser: React app"] -->|"JSON or multipart, bearer token"| A["Express API"]
   A --> M[("MongoDB")]
   A -->|"X-API-Key"| N["FastAPI analyzer"]
-  A -.->|"optional"| L["OpenAI-compatible AI"]
   A -.->|"optional"| I["ImageKit"]
   B -->|"loads photos"| I
   V["Visitor"] -->|"/view/:id"| B
@@ -91,7 +90,7 @@ sequenceDiagram
 ```
 
 Deviations to know:
-- Order differs by route. AI and analysis routes run `protect` **before** the limiter so it can count per user. Login runs `loginLimiter`, `validate`, then `accountLimiter`, because the latter needs a parsed email.
+- Order differs by route. Analysis and import routes run `protect` **before** the limiter so it can count per user. Login runs `loginLimiter`, `validate`, then `accountLimiter`, because the latter needs a parsed email.
 - Query results go to `req.validatedQuery`, because Express 5 makes `req.query` read-only.
 - `PUT /api/resumes/update` runs multer before validation; `resumeData` may be a JSON string (multipart) or an object.
 - Express 5 forwards async errors, so controllers have no `try/catch` for them.
@@ -113,10 +112,10 @@ Deviations to know:
 `ResumeBuilder` owns the whole draft in local state. Seven steps (`personal`, `summary`, `experience`, `education`, `projects`, `skills`, `feedback`) edit parts of it, and `ResumePreview` renders it with one of six templates (`classic`, `minimal-image`, `executive`, `right-sidebar`, `cascade`, `halley`). Nothing is saved until **Save Progress**; template and colour changes are also unsaved until then. Visibility and "hide contact" save immediately.
 
 - **PDF export** is `window.print()` with print CSS in `ResumePreview.jsx`. **Verified:** a three-page sample printed unclipped in Chromium with the default template.
-- **PDF import** happens in the browser: `react-pdftotext` extracts text, and only the text goes to the API. The worker is bundled locally (`utils/pdfWorker.js`).
+- **PDF import:** `utils/pdfText.js` rebuilds lines from the PDF in the browser; `POST /api/resumes/import` sends the text to the analyzer (`app/parse.py`) and saves only content fields. Single-column resumes with common headings work best. A year alone leaves the date empty.
 - **Photos** are cropped in the browser (`react-easy-crop`, `utils/cropImage.js`) into a PNG `File` that is sent on save.
 - **Styling:** `index.css` (tokens, fonts) and `styles/app.css` (accent remap, focus ring, reduced motion, greys). Templates keep the Outfit font and Tailwind's normal greys and corners through `#resume-preview` overrides.
-- **Feedback states:** `ResumeFeedback` handles loading, a "waking up" hint after 5 s, errors and results. AI buttons are disabled with `AiNotice` when `/api/features` says AI is off.
+- **Feedback states:** `ResumeFeedback` handles loading, a "waking up" hint after 5 s, errors and results. The **Check wording** buttons (`QuickCheck.jsx`) show findings under the summary and each job.
 - There is no server rendering, hydration or client data cache.
 
 ## 7. Authentication and authorization
@@ -196,7 +195,7 @@ Dates such as `start_date` are strings. `Resume.userId` is not marked required.
 | Entity | Created | Changed | Deleted |
 |---|---|---|---|
 | User | `register` | password change or reset; security questions | `DELETE /account` |
-| Resume | create, or AI import | `update` with `$set` | per resume, or with the account |
+| Resume | create, or PDF import | `update` with `$set` | per resume, or with the account |
 | Session | register, login, password change | refresh | logout, password events, reuse, expiry |
 | Photo | on save with a file | a new upload adds another | with its resume or account |
 
@@ -237,21 +236,19 @@ JSON everywhere. Auth column: **T** = bearer token. Errors are `{ "error": { "co
 | DELETE `/delete/:resumeId` | T | removes resume and photos | 404 |
 | GET `/public/:resumeId` | | only if `public`; no `userId`; drops email, phone and location if `hideContact`; limit PUBLIC | 404 |
 
-### AI, analysis and service
+### Analysis, import and service
 
 | Method and path | Auth | Input | Returns | Limit |
 |---|---|---|---|---|
-| POST `/api/ai/enhance-pro-sum` | T | content <= 4000 | `enhancedContent` | AI |
-| POST `/api/ai/enhance-job-desc` | T | content, position?, company? | `enhancedContent` | AI |
-| POST `/api/ai/upload-resume` | T | resumeText <= 60000, title? | 201 `resumeId` | AI |
+| POST `/api/resumes/import` | T | resumeText <= 60000, title? | 201 `resumeId` | ANALYSIS |
 | POST `/api/analysis` | T | `sections`, `job_description?` <= 20000 | `analysis` | ANALYSIS |
-| GET `/api/features` | | | `ai.enabled`, `analyzer.enabled` | |
+| GET `/api/features` | | | `analyzer.enabled` | |
 | GET `/health` | | | 200, or 503 when the database is down | |
 | GET `/` | | | plain text | |
 
-AI errors: 503 `AI_DISABLED`, 429 `AI_RATE_LIMITED`, 504 `AI_TIMEOUT`, 502 `AI_UNAVAILABLE` / `AI_BAD_RESPONSE`. Analyzer: 503 `ANALYZER_DISABLED`, 504 `ANALYZER_TIMEOUT`, 502 `ANALYZER_UNAVAILABLE`, 413.
+Analyzer errors: 503 `ANALYZER_DISABLED`, 504 `ANALYZER_TIMEOUT`, 502 `ANALYZER_UNAVAILABLE`, 413. Import with no recognisable sections: 422 `IMPORT_EMPTY`.
 
-**Analyzer:** `GET /health` (open) and `POST /v1/analyze` (`X-API-Key`; 401, 503 if unconfigured, 413 over 300 bullets). API docs pages are disabled.
+**Analyzer:** `GET /health` (open) and `POST /v1/analyze`, `POST /v1/parse` (`X-API-Key`; 401, 503 if unconfigured, 413 over 300 bullets). API docs pages are disabled.
 
 ### Rate limits (`middlewares/rateLimit.js`)
 
@@ -262,16 +259,14 @@ AI errors: 503 `AI_DISABLED`, 429 `AI_RATE_LIMITED`, 504 `AI_TIMEOUT`, 502 `AI_U
 | REGISTER | 10 / 60 min | IP |
 | REFRESH | 60 / 15 min | IP |
 | RECOVERY | 15 / 15 min, **shared by every route that uses it** | IP |
-| AI | 20 / 60 min | user |
 | ANALYSIS | 60 / 15 min | user |
 | PUBLIC | 120 / 1 min | IP |
 
 ## 11. Business logic
 
 - **Passwords** (`passwordPolicy.js`): 10+ characters, at most 72 bytes, at least 4 different characters, not on a short common list, no name or email part of 4+ letters. Login does not re-apply this, so older passwords work.
-- **Resume cap:** `MAX_RESUMES` (50), checked before create and before spending an AI call. It is check-then-insert, so parallel requests could overshoot.
-- **AI import:** only six content fields are accepted; a model cannot set owner, title, visibility or photo address.
-- **AI prompts** are built on the server and tell the model to treat input as data and invent nothing. This lowers, but cannot remove, prompt-injection risk.
+- **Resume cap:** `MAX_RESUMES` (50), checked before create and import. It is check-then-insert, so parallel requests could overshoot.
+- **PDF import:** only six content fields are accepted; it cannot set owner, title, visibility or photo address.
 - **Analyzer** (`rules/bullets.py`): each non-empty line of an experience or project description is a bullet (leading glyphs removed).
 
 | Rule | Fires when |
@@ -290,7 +285,7 @@ AI errors: 503 `AI_DISABLED`, 429 `AI_RATE_LIMITED`, 504 `AI_TIMEOUT`, 502 `AI_U
 | State | Lives in |
 |---|---|
 | Signed-in user, loading flag | Redux `authSlice` |
-| Tokens, AI consent | `localStorage` (`token`, `refreshToken`, `aiConsent`) |
+| Tokens | `localStorage` (`token`, `refreshToken`) |
 | Resume draft, forms, dashboard pages | Component state |
 | Feature flags | Module variable in `useFeatures`, fetched once per page load |
 | Sessions, lockouts | MongoDB |
@@ -304,8 +299,7 @@ An unsaved draft is lost on leaving the builder.
 | Service | Sent | Auth | Failure and retry |
 |---|---|---|---|
 | MongoDB | all stored data | URI | startup exits; later failures give 503 or 500 |
-| Analyzer | summary, skills, descriptions, job posting | shared `X-API-Key`, constant-time check | 60 s timeout, no retry |
-| AI provider (`services/aiProvider.js`) | resume text | `AI_API_KEY` | 20 s timeout, 0 retries by default; `<think>` blocks stripped; JSON mode can be turned off |
+| Analyzer | summary, skills, descriptions, job posting, imported PDF text | shared `X-API-Key`, constant-time check | 60 s timeout, no retry |
 | ImageKit | photo; upload asks for a 300×300 face crop | private key, client created on first use | 502 on upload; deletion failures are logged only |
 
 There is no Redis, queue, email, payment or analytics service.
@@ -325,12 +319,6 @@ Loaded from the process environment; the API also reads `backend/.env` through `
 | `MAX_UPLOAD_MB` | Photo size | no | 5 | API | |
 | `MAX_RESUMES` | Per account | no | 50 | API | storage |
 | `IMAGEKIT_PRIVATE_KEY` | Photo upload and delete | for photos | | API | 503 without it |
-| `AI_API_KEY` or `OPENAI_API_KEY` | Provider key | for AI | | API | cost |
-| `AI_MODEL` or `OPENAI_MODEL` | Model | for AI | | API | |
-| `AI_BASE_URL` or `OPENAI_BASE_URL` | Provider URL | no | SDK default | API | |
-| `AI_ENABLED` | `false` turns AI off | no | on | API | |
-| `AI_TIMEOUT_MS`, `AI_MAX_RETRIES` | Provider limits | no | 20000, 0 | API | |
-| `AI_JSON_MODE` | `false` omits `response_format` | no | on | API | |
 | `ANALYZER_URL` | Analyzer address | for feedback | | API | |
 | `ANALYZER_API_KEY` | Shared secret, same on both | for feedback | | API, analyzer | |
 | `ANALYZER_ENABLED`, `ANALYZER_TIMEOUT_MS` | Switch, timeout | no | on, 60000 | API | |
@@ -344,20 +332,20 @@ Loaded from the process environment; the API also reads `backend/.env` through `
 | `ANALYZER_E2E_URL`, `_KEY` | Enable end-to-end tests | no | | tests | |
 | `NODE_VERSION`, `PYTHON_VERSION` | Render runtimes | on Render | 22, 3.11.9 | `render.yaml` | |
 
-The analyzer URL is not in `frontend` configuration on purpose. `backend/.env.sample` still lists the `OPENAI_*` names; the `AI_*` names override them.
+The analyzer URL is not in `frontend` configuration on purpose.
 
 ## 15. Error handling and failure management
 
 Throw `AppError(status, code, message, details?)`. `errorHandler.js` also translates parser, multer, cast, validation, duplicate-key and connection errors; anything else becomes 500 "Something went wrong". Only real faults are logged. A temp upload is removed on any error.
 
-The client reads messages with `getErrorMessage`. Degradation: AI off or failing leaves editing and feedback working; analyzer off shows its own message; no ImageKit key disables only photo upload.
+The client reads messages with `getErrorMessage`. Degradation: analyzer off disables checks and import but leaves editing working; no ImageKit key disables only photo upload.
 
 ## 16. Security architecture
 
 | Status | Controls |
 |---|---|
 | **Implemented** | Zod on inputs; ownership filters; bcrypt (cost 10); short tokens with revocable sessions; rate limits and lockout; CORS allow-list; helmet; upload type and content check; image host allow-list; safe errors; frontend CSP, HSTS, framing and referrer headers (`vercel.json`); dependency audit, CodeQL, gitleaks |
-| **Partial** | AI consent is a browser setting only; limits are per process; image rule allows any `ik.imagekit.io` account |
+| **Partial** | limits are per process; image rule allows any `ik.imagekit.io` account |
 | **Missing** | Email verification and email recovery; multi-factor sign-in; audit log storage and alerting |
 | **Not applicable** | CSRF tokens (bearer header, no cookies); SQL injection (MongoDB; Zod types block operator objects); payments; multi-tenancy beyond per-user ownership |
 | **Unverified** | Anything on a live deployment; no penetration test |
@@ -385,21 +373,20 @@ flowchart TD
   U --> M
 ```
 
-Analyzer: `main` to `nlp` and `rules`, both to `lexicon` and `config`. No circular imports were noticed (**Inferred**; no tool was run). Tight couplings: the schema shape is repeated in `models/Resume.js`, `schemas/resume.js`, the AI import prompt and the frontend forms; the analyzer response is repeated in `analyzer/app/schemas.py` and `ResumeFeedback.jsx`. `pdfjs-dist` is pinned to 4.8.69 to match `react-pdf`.
+Analyzer: `main` to `nlp` and `rules`, both to `lexicon` and `config`. No circular imports were noticed (**Inferred**; no tool was run). Tight couplings: the schema shape is repeated in `models/Resume.js`, `schemas/resume.js`, `analyzer/app/parse.py` and the frontend forms; the analyzer response is repeated in `analyzer/app/schemas.py` and `ResumeFeedback.jsx`. `pdfjs-dist` is pinned to 4.8.69.
 
 ## 19. Important design decisions
 
 | Decision | Reason | Basis |
 |---|---|---|
-| Separate Python analyzer | spaCy, independent of any AI provider | Verified in project plan and code |
+| Separate Python analyzer | spaCy, no external AI | Verified in project plan and code |
 | Own keyword extraction, no YAKE or scikit-learn | Memory: +40 MB and +111 MB measured | Verified (`MEASUREMENTS.md`) |
 | Lite mode | Still works if spaCy cannot load | Verified |
 | Security questions, not email | Free hosting blocks SMTP; owner's choice to avoid email | Verified decision |
 | Bearer tokens, no cookies | Default Vercel and Render domains are different sites | Verified decision |
 | Session lookup on every request | Makes logout immediate | Verified |
 | Uniform recovery answers and decoys | Hide which emails exist | Verified in code |
-| OpenAI-compatible client | Swap providers by configuration | Verified |
-| Server builds AI prompts | Stops the endpoint being a free general proxy | Inferred |
+| Own PDF parsing rules | No resume text goes to an outside AI; less accurate on unusual layouts | Verified decision |
 
 ## 20. Coding patterns and conventions
 
@@ -506,20 +493,20 @@ flowchart LR
 
 ## 28. Infrastructure and production environment
 
-Planned: Vercel (static), two Render free web services, MongoDB Atlas, optional ImageKit and AI provider. All traffic between them is HTTPS over public addresses. Health checks: `/health` on both services (the API's reflects the database). Free Render services sleep when idle, so the first request can be slow and two services may wake one after the other. No containers, load balancer or infrastructure code beyond `render.yaml`.
+Planned: Vercel (static), two Render free web services, MongoDB Atlas, optional ImageKit. All traffic between them is HTTPS over public addresses. Health checks: `/health` on both services (the API's reflects the database). Free Render services sleep when idle, so the first request can be slow and two services may wake one after the other. No containers, load balancer or infrastructure code beyond `render.yaml`.
 
 ## 29. Testing and quality assurance
 
 | Suite | Scope | Result on 30 December 2026 |
 |---|---|---|
-| Jest + Supertest (`backend/tests`) | API with models, AI and ImageKit replaced by stand-ins | 222 passed, 2 skipped |
+| Jest + Supertest (`backend/tests`) | API with models and ImageKit replaced by stand-ins | 176 passed, 2 skipped |
 | pytest (`analyzer/tests`) | rules, keywords, API, in spaCy and lite modes | 116 passed |
 | End to end (`analyzer.e2e.test.js`) | real analyzer; runs when `ANALYZER_E2E_URL` is set | the 2 skipped above |
 | `check:reset` | account flows against a running API and real database | run by the owner |
 
 `setupEnv.js` sets test variables and disables rate limits; `mockSession.js` treats every session as live and every account as under the resume cap. New tests stub model methods with `jest.spyOn`. CI runs tests, lint, build and the end-to-end job; separate workflows audit dependencies, run CodeQL and scan for secrets (**Unverified** on GitHub). There is no formatter configuration or type checking.
 
-**Gaps:** real MongoDB queries and indexes, a real AI provider and ImageKit, React components, and deployed headers.
+**Gaps:** real MongoDB queries and indexes, real ImageKit, React components, and deployed headers.
 
 ## 30. Development commands
 
@@ -556,8 +543,8 @@ Logs go to standard output (the host keeps them). Security events are JSON lines
 | Signed out unexpectedly | 7 days passed, password changed, token reuse | log events |
 | 429 while testing | limiter | wait, or restart locally |
 | Feedback unavailable | analyzer asleep, key mismatch, URL | analyzer `/health`, API logs |
-| AI buttons disabled | no key or model, or `AI_ENABLED=false` | `/api/features` |
-| AI import fails | provider lacks JSON mode | `AI_JSON_MODE=false` |
+| Check or import disabled | analyzer not configured | `/api/features` |
+| Imported fields wrong or empty | unusual layout or headings | `analyzer/app/parse.py` |
 | Photo upload 503 | no ImageKit key | set it |
 | "Failed" on save | validation or limit | response body in Network tab |
 | `npm ci` fails in CI | lock file out of date | `npm install`, commit the lock file |
@@ -567,14 +554,14 @@ Logs go to standard output (the host keeps them). Security events are JSON lines
 
 - Not yet deployed: `render.yaml`, `TRUST_PROXY`, headers, free-tier memory and cold starts are unverified.
 - GitHub Actions results have not been seen by this document's author.
-- No AI provider has been chosen or tried.
+- PDF import has not been measured on a range of real resumes.
 - `CONTACT_EMAIL` in `frontend/src/config/site.js` is empty, so there is no private channel for data requests.
 - Printing was checked only in Chromium with one template; entries can split across pages.
 - Not inspected line by line: the six template components, some section-form markup, and third-party packages.
 
 ## 35. Future architecture and extension points
 
-Safe seams: `services/aiProvider.js` (providers), `analyzer/app/rules` (rules), `components/templates` (designs), `/api/features` (optional features). Handle with care: token format and `protect` (changes sign everyone out), the analyzer response shape (bump versions and update the UI together), and the database name and field names (need a migration). Running more than one API instance first needs a shared rate-limit store.
+Safe seams: `analyzer/app/parse.py` (import), `analyzer/app/rules` (rules), `components/templates` (designs), `/api/features` (optional features). Handle with care: token format and `protect` (changes sign everyone out), the analyzer response shape (bump versions and update the UI together), and the database name and field names (need a migration). Running more than one API instance first needs a shared rate-limit store.
 
 ## 36. Documentation maintenance
 
