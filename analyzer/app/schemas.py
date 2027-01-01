@@ -21,6 +21,10 @@ class AnalyzeRequest(BaseModel):
     job_description: str | None = Field(default=None, max_length=20000)
 
 
+class ParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=60000)
+
+
 class Evidence(BaseModel):
     matched: str
     start: int
