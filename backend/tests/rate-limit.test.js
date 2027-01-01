@@ -1,17 +1,16 @@
 import request from "supertest";
 import { jest } from "@jest/globals";
-import { authHeader, fakeAiClient, OTHER_USER_ID, RESUME_ID, USER_ID } from "./helpers.js";
+import { authHeader, OTHER_USER_ID, RESUME_ID, USER_ID } from "./helpers.js";
 
 // Limits are read when the app loads, so set them first (and re-enable limiting for this file).
 delete process.env.RATE_LIMIT_ENABLED;
 Object.assign(process.env, {
-  RATE_LIMIT_LOGIN_MAX: "3", RATE_LIMIT_REGISTER_MAX: "2", RATE_LIMIT_AI_MAX: "2",
+  RATE_LIMIT_LOGIN_MAX: "3", RATE_LIMIT_REGISTER_MAX: "2",
   RATE_LIMIT_ANALYSIS_MAX: "2", RATE_LIMIT_PUBLIC_MAX: "3",
 });
 const { default: app } = await import("../app.js");
 const { default: User } = await import("../models/user.js");
 const { default: Resume } = await import("../models/Resume.js");
-const provider = await import("../services/aiProvider.js");
 
 const expectLimited = (res) => {
   expect(res.status).toBe(429);
@@ -40,20 +39,6 @@ test("register: every attempt counts", async () => {
   expectLimited(await reg());
 });
 
-test("AI: limited per user, so one user cannot use up another's allowance", async () => {
-  provider.setClientForTests(fakeAiClient(async () => ({ choices: [{ message: { content: "ok" } }] })).client);
-  const ask = (user) => request(app).post("/api/ai/enhance-pro-sum").set(authHeader(user)).send({ content: "x" });
-  expect((await ask(USER_ID)).status).toBe(200);
-  expect((await ask(USER_ID)).status).toBe(200);
-  expectLimited(await ask(USER_ID));
-  expect((await ask(OTHER_USER_ID)).status).toBe(200);
-  provider.setClientForTests(undefined);
-});
-
-test("AI: invalid requests are rejected by validation after authentication, and unauthenticated ones never consume anyone's allowance", async () => {
-  expect((await request(app).post("/api/ai/enhance-pro-sum").send({ content: "x" })).status).toBe(401);
-});
-
 test("public resume endpoint is limited per client", async () => {
   jest.spyOn(Resume, "findOne").mockReturnValue({ select: async () => null });
   const get = () => request(app).get(`/api/resumes/public/${RESUME_ID}`);
@@ -70,8 +55,8 @@ test("analysis: limited per user", async () => {
 });
 
 test("limit values come from the environment (defaults are used when unset)", async () => {
-  // the 3rd/2nd/etc. thresholds above are the env overrides; the module defaults are 10/10/20/60/120
+  // the 3rd/2nd/etc. thresholds above are the env overrides; the module defaults are 10/10/60/120
   const src = await import("node:fs").then((fs) => fs.readFileSync(new URL("../middlewares/rateLimit.js", import.meta.url), "utf8"));
   expect(src).toMatch(/name: "LOGIN", max: 10/);
-  expect(src).toMatch(/name: "AI", max: 20/);
+  expect(src).toMatch(/name: "ANALYSIS", max: 60/);
 });
