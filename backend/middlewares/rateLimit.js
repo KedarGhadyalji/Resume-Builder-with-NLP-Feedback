@@ -3,7 +3,7 @@ import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import { AppError } from "../utils/AppError.js";
 
 // Rate limiters. Every limit is configurable: RATE_LIMIT_<NAME>_MAX and RATE_LIMIT_<NAME>_WINDOW_MIN
-// (e.g. RATE_LIMIT_AI_MAX=20). RATE_LIMIT_ENABLED=false turns them all off.
+// (e.g. RATE_LIMIT_ANALYSIS_MAX=60). RATE_LIMIT_ENABLED=false turns them all off.
 // Counters are in memory: they reset when the process restarts or sleeps (free-tier Render) and are
 // per instance. That is fine for one instance; use a shared store (e.g. Redis) before scaling out.
 
@@ -49,10 +49,6 @@ export const refreshLimiter = makeLimiter({
 export const recoveryLimiter = makeLimiter({
   name: "RECOVERY", max: 15, windowMin: 15,
   message: "Too many account recovery requests. Please try again later.",
-});
-export const aiLimiter = makeLimiter({
-  name: "AI", max: 20, windowMin: 60, byUser: true,
-  message: "AI suggestion limit reached. Please try again later.",
 });
 export const analysisLimiter = makeLimiter({
   name: "ANALYSIS", max: 60, windowMin: 15, byUser: true,
