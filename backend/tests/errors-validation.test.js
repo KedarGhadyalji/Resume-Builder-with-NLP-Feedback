@@ -24,7 +24,7 @@ describe("error format", () => {
   });
 
   test("body over the size limit -> 413", async () => {
-    const res = await request(app).post("/api/ai/enhance-pro-sum").set(authHeader()).send({ content: "x".repeat(600_000) });
+    const res = await request(app).post("/api/analysis").set(authHeader()).send({ content: "x".repeat(600_000) });
     expect(res.status).toBe(413);
     expect(errorOf(res).code).toBe("PAYLOAD_TOO_LARGE");
   });
