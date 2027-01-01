@@ -105,15 +105,6 @@
     filter: brightness(1.1);
     box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.3);
   }
-
-  .btn-ai-sparkle {
-    @apply bg-white border border-violet-200 text-violet-600 font-medium py-2 px-4 rounded-xl
-           transition-all flex items-center gap-2;
-  }
-
-  .btn-ai-sparkle:hover {
-    @apply bg-violet-50 border-violet-300;
-  }
 }
 
 html {
