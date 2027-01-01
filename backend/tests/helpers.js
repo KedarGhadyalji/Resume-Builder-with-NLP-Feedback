@@ -23,9 +23,3 @@ export const fakeQuery = (docs, calls = {}) => {
   }
   return q;
 };
-
-// A fake OpenAI client whose create() is a jest mock.
-export const fakeAiClient = (impl) => {
-  const create = jest.fn(impl);
-  return { create, client: { chat: { completions: { create } } } };
-};
