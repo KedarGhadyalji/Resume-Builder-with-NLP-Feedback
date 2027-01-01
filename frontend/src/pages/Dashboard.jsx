@@ -5,7 +5,6 @@ import api from "../configs/api";
 import toast from "react-hot-toast";
 import ResumeRows from "../components/dashboard/ResumeRows";
 import TitleDialog from "../components/dashboard/TitleDialog";
-import { confirmAiUse } from "../utils/aiConsent";
 
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { useFeatures } from "../hooks/useFeatures";
@@ -24,7 +23,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   const features = useFeatures();
-  const importUnavailable = features.ai?.enabled === false;
+  const importUnavailable = features.analyzer?.enabled === false;
   const [pagination, setPagination] = useState(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
@@ -66,15 +65,14 @@ const Dashboard = () => {
 
   const uploadResume = async (event) => {
     event.preventDefault();
-    if (!confirmAiUse()) return;
     setIsLoading(true);
     try {
       // The PDF reader is large, so it downloads only when someone imports a file.
-      const { default: pdfToText } = await import("react-pdftotext");
-      await import("../utils/pdfWorker");
-      const resumeText = await pdfToText(resume);
+      const { default: pdfText } = await import("../utils/pdfText");
+      const resumeText = (await pdfText(resume)).slice(0, 60000);
+      if (!resumeText.trim()) throw new Error("This PDF has no selectable text. Scanned resumes can't be imported.");
       const { data } = await api.post(
-        "/api/ai/upload-resume",
+        "/api/resumes/import",
         { title, resumeText },
         {
           headers: {
@@ -85,6 +83,7 @@ const Dashboard = () => {
       setTitle("");
       setResume(null);
       setShowUploadResume(false);
+      toast.success("Imported. Check every field, especially names and dates.");
       navigate(`/app/builder/${data.resumeId}`);
     } catch (error) {
       toast.error(getErrorMessage(error));
