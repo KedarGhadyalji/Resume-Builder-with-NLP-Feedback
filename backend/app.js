@@ -5,9 +5,7 @@ import mongoose from "mongoose";
 import { getAllowedOrigins, getTrustProxy } from "./utils/env.js";
 import userRouter from "./routes/userRoutes.js";
 import resumeRouter from "./routes/resumeRoutes.js";
-import aiRouter from "./routes/aiRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
-import { isAiAvailable } from "./services/aiProvider.js";
 import { isAnalyzerEnabled } from "./services/analyzerClient.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
@@ -31,13 +29,12 @@ app.get("/health", (req, res) => {
 });
 app.use("/api/users", userRouter);
 app.use("/api/resumes", resumeRouter);
-app.use("/api/ai", aiRouter);
 app.use("/api/analysis", analysisRouter);
 
 // Tells the frontend which optional features are switched on, so it can show a clear notice instead of
 // a broken button. Reports configuration only (no secrets); it does not probe the providers.
 app.get("/api/features", (req, res) =>
-  res.json({ ai: { enabled: isAiAvailable() }, analyzer: { enabled: isAnalyzerEnabled() } }),
+  res.json({ analyzer: { enabled: isAnalyzerEnabled() } }),
 );
 
 app.use(notFoundHandler);
