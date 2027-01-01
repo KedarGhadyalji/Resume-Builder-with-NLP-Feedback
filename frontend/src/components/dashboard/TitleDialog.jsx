@@ -1,6 +1,5 @@
 import React from "react";
 import { LoaderCircleIcon, UploadCloud, XIcon } from "lucide-react";
-import AiNotice from "../AiNotice";
 import { buttonClass } from "../AuthShell";
 import Field from "../Field";
 
@@ -22,9 +21,9 @@ const TitleDialog = ({ mode, title, onTitle, file, onFile, busy, importUnavailab
         <Field label="Title" value={title} onChange={(e) => onTitle(e.target.value)} placeholder="e.g. Backend roles" autoFocus />
 
         {blocked && (
-          <div className="mt-4">
-            <AiNotice message="Importing a PDF uses AI, which is unavailable right now. You can still create a resume from scratch." />
-          </div>
+          <p role="alert" className="mt-4 text-sm text-pen-dark">
+            Importing is unavailable right now. You can still create a resume from scratch.
+          </p>
         )}
         {mode === "upload" && (
           <label className="mt-4 flex items-center gap-3 border border-dashed border-ink/40 p-4 cursor-pointer focus-within:outline-3">
