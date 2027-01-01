@@ -45,8 +45,8 @@ describe("token verification", () => {
 
   test.each([
     ["post", "/api/resumes/create"], ["put", "/api/resumes/update"], ["delete", `/api/resumes/delete/${RESUME_ID}`],
-    ["get", `/api/resumes/get/${RESUME_ID}`], ["get", "/api/users/resumes"], ["post", "/api/ai/enhance-pro-sum"],
-    ["post", "/api/ai/enhance-job-desc"], ["post", "/api/ai/upload-resume"], ["post", "/api/analysis"],
+    ["get", `/api/resumes/get/${RESUME_ID}`], ["get", "/api/users/resumes"],
+    ["post", "/api/resumes/import"], ["post", "/api/analysis"],
   ])("%s %s requires authentication", async (method, path) => {
     expect((await request(app)[method](path)).status).toBe(401);
   });
