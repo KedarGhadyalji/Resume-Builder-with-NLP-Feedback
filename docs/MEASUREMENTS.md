@@ -45,7 +45,7 @@ Backend and frontend commands were also run from a clean `npm ci`, and the analy
 ### What the automated tests don't cover
 
 - **MongoDB.** Models are stubbed, so real queries, the new `{ userId, updatedAt }` index and schema validation against a live database are untested.
-- **A real LLM provider.** AI behavior is tested against a fake client, including 429, timeout, 5xx, empty and malformed responses. Compatibility with your chosen provider (JSON mode, reasoning tags) is untested until you try one.
+- **Real resumes.** PDF import is tested with sample text, not with a range of real layouts.
 - **GitHub Actions itself.** The workflow YAML parses and each job's commands pass locally, but the workflow has never run. CI uses Python 3.11; local runs used 3.12.
 - **Render and Vercel.** `render.yaml` and `vercel.json` parse, but nothing was deployed.
 - **PDF export of multi-page resumes.** The print stylesheet sets a fixed page height with hidden overflow, which may clip long resumes. This was not tested and should be checked by hand.
