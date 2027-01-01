@@ -6,7 +6,6 @@ flowchart LR
   U -->|"HTTPS + JWT"| A["Render: Node API"]
   A -->|"HTTPS + X-API-Key"| P["Render: Python analyzer"]
   A --> M[("MongoDB Atlas")]
-  A -.->|"optional"| L["LLM API"]
   A --> I["ImageKit"]
 ```
 
@@ -53,7 +52,6 @@ Environment: `ANALYZER_API_KEY` (a long random value; the same one goes to the A
 | `CORS_ORIGINS` | Exact frontend origin(s), e.g. `https://resume-builder-with-nlp-feedback.vercel.app`, no trailing path. Vercel preview URLs are **not** allowed unless you list them |
 | `TRUST_PROXY` | `1` to start; see below |
 | `IMAGEKIT_PRIVATE_KEY` | Optional; only photo upload needs it |
-| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional; your OpenAI-compatible provider. Omit all three to run without AI |
 | `ANALYZER_URL` | The analyzer's public `https://…onrender.com` URL |
 | `ANALYZER_API_KEY` | Same value as on the analyzer |
 | `MAX_RESUMES` | Optional; resumes per account, default 50 |
@@ -106,8 +104,8 @@ What that means here:
 - [ ] `VITE_BASE_URL` on Vercel points at the API
 - [ ] `NODE_ENV=production` and `NODE_VERSION` >= 20.19 on the API
 - [ ] `GET <api>/health` returns `{"status":"ok","db":"up"}`; `GET <analyzer>/health` returns `ok`
-- [ ] `GET <api>/api/features` shows what you expect for `ai` and `analyzer`
+- [ ] `GET <api>/api/features` shows what you expect for `analyzer`
 - [ ] Register, create a resume, save, open the public link, run the Feedback tab
-- [ ] With `AI_ENABLED=false`: AI buttons are disabled with a notice, Feedback still works
+- [ ] Upload a PDF resume and check the imported fields; try both **Check wording** buttons
 - [ ] Print a long resume in each template you use and check the page breaks
 - [ ] `TRUST_PROXY` verified as described above
