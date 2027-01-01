@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException
 
 from . import config, nlp
+from .parse import parse_resume
 from .rules import bullets as bullet_rules
 from .rules import keywords as keyword_rules
-from .schemas import AnalyzeRequest, AnalyzeResponse, BulletResult, Summary
+from .schemas import AnalyzeRequest, AnalyzeResponse, BulletResult, ParseRequest, Summary
 
 logging.basicConfig(level=logging.INFO)
 
@@ -34,6 +35,11 @@ def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
 @app.get("/health")
 def health():
     return {"status": "ok", "mode": nlp.mode(), "analyzer_version": config.ANALYZER_VERSION}
+
+
+@app.post("/v1/parse", dependencies=[Depends(require_api_key)])
+def parse(req: ParseRequest) -> dict:
+    return parse_resume(req.text)
 
 
 @app.post("/v1/analyze", response_model=AnalyzeResponse, dependencies=[Depends(require_api_key)])
