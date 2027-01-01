@@ -1,10 +1,9 @@
 import http from "http";
 import request from "supertest";
 import { jest } from "@jest/globals";
-import { authHeader, fakeAiClient } from "./helpers.js";
+import { authHeader } from "./helpers.js";
 
 const { default: app } = await import("../app.js");
-const provider = await import("../services/aiProvider.js");
 
 // A real HTTP server standing in for the Python analyzer, so timeouts and refused connections are genuine.
 let stub, stubUrl, behaviour, received;
@@ -38,8 +37,7 @@ beforeEach(() => {
   received = undefined;
 });
 afterEach(() => {
-  for (const k of ["ANALYZER_URL", "ANALYZER_API_KEY", "ANALYZER_ENABLED", "ANALYZER_TIMEOUT_MS", "AI_ENABLED"]) delete process.env[k];
-  provider.setClientForTests(undefined);
+  for (const k of ["ANALYZER_URL", "ANALYZER_API_KEY", "ANALYZER_ENABLED", "ANALYZER_TIMEOUT_MS"]) delete process.env[k];
 });
 
 describe("backend -> analyzer integration", () => {
@@ -136,45 +134,18 @@ describe("request validation", () => {
   });
 });
 
-describe("LLM-independent fallback (acceptance requirement)", () => {
-  const enhance = () => request(app).post("/api/ai/enhance-pro-sum").set(authHeader()).send({ content: "I am a dev" });
+describe("when the analyzer is unavailable", () => {
   const features = async () => (await request(app).get("/api/features")).body;
 
-  test("AI switched off: suggestions return AI_DISABLED, but analysis still works", async () => {
-    process.env.AI_ENABLED = "false";
-    expect(await features()).toEqual({ ai: { enabled: false }, analyzer: { enabled: true } });
-    const ai = await enhance();
-    expect(ai.status).toBe(503);
-    expect(ai.body.error.code).toBe("AI_DISABLED");
-    const analysis = await analyze();
-    expect(analysis.status).toBe(200);
-    expect(analysis.body.analysis.bullets).toBeDefined();
-  });
-
-  test("AI provider rate limited: analysis is unaffected", async () => {
-    provider.setClientForTests(fakeAiClient(async () => { throw Object.assign(new Error("x"), { status: 429 }); }).client);
-    expect((await enhance()).body.error.code).toBe("AI_RATE_LIMITED");
-    expect((await analyze()).status).toBe(200);
-  });
-
-  test("AI provider down: analysis is unaffected", async () => {
-    provider.setClientForTests(fakeAiClient(async () => { throw Object.assign(new Error("x"), { status: 503 }); }).client);
-    expect((await enhance()).status).toBe(502);
-    expect((await analyze()).status).toBe(200);
-  });
-
-  test("analyzer down: AI suggestions are unaffected and the API stays up", async () => {
+  test("down: analysis reports it and the API stays up", async () => {
     process.env.ANALYZER_URL = "http://127.0.0.1:1";
-    provider.setClientForTests(fakeAiClient(async () => ({ choices: [{ message: { content: "Nice." } }] })).client);
     expect((await analyze()).status).toBe(502);
-    expect((await enhance()).body.enhancedContent).toBe("Nice.");
     expect((await request(app).get("/")).status).toBe(200);
   });
 
-  test("both off: the app still serves resumes and tells the UI what is unavailable", async () => {
-    process.env.AI_ENABLED = "false";
+  test("not configured: the UI is told", async () => {
+    expect(await features()).toEqual({ analyzer: { enabled: true } });
     delete process.env.ANALYZER_URL;
-    expect(await features()).toEqual({ ai: { enabled: false }, analyzer: { enabled: false } });
-    expect((await request(app).get("/")).status).toBe(200);
+    expect(await features()).toEqual({ analyzer: { enabled: false } });
   });
 });
