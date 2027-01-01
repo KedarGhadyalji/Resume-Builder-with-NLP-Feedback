@@ -7,11 +7,13 @@ import {
   getResumeById,
   updateResume,
 } from "../controllers/resumeController.js";
+import { importResume } from "../controllers/importController.js";
 import upload from "../configs/multer.js";
 import validate from "../middlewares/validate.js";
-import { publicLimiter } from "../middlewares/rateLimit.js";
+import { analysisLimiter, publicLimiter } from "../middlewares/rateLimit.js";
 import {
   createBody,
+  importBody,
   resumeIdParams,
   updateBody,
 } from "../schemas/resume.js";
@@ -19,6 +21,7 @@ import {
 const resumeRouter = express.Router();
 
 resumeRouter.post("/create", protect, validate({ body: createBody }), createResume);
+resumeRouter.post("/import", protect, analysisLimiter, validate({ body: importBody }), importResume);
 resumeRouter.put(
   "/update",
   protect,
