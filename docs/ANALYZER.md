@@ -1,6 +1,6 @@
 # The NLP analyzer
 
-A small, independent FastAPI service (`analyzer/`) that gives rule-based feedback on resume content. It does **not** use an LLM, so its feedback is deterministic, free to run and explainable: every finding names the rule that fired, quotes the words that triggered it, and says why.
+A small, independent FastAPI service (`analyzer/`) that gives rule-based feedback on resume content. It does **not** use an LLM, and it also sorts imported PDF text into resume fields, so its feedback is deterministic, free to run and explainable: every finding names the rule that fired, quotes the words that triggered it, and says why.
 
 It is deliberately narrow. It checks *wording and structure*. It cannot tell whether a bullet is true, relevant or impressive, and it never writes achievements or numbers for you.
 
@@ -47,6 +47,12 @@ A bullet is one non-empty line of `description`, with leading `•`, `-`, `*` an
 ```
 
 There is intentionally **no overall score**. A single number would suggest a precision these rules don't have; counts per rule are reported instead.
+
+## Summary check and PDF import
+
+`/v1/analyze` also returns `summary_review`: wording, first person, length and missing-figure findings for the summary.
+
+`POST /v1/parse` takes `{ "text": "..." }` and returns resume fields using headings and date patterns (`app/parse.py`). It copies what is there and invents nothing. Two-column layouts and unusual headings can be sorted wrongly, and a year without a month leaves the date empty.
 
 ## Rules
 
