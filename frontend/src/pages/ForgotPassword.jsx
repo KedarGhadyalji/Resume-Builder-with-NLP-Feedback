@@ -13,6 +13,8 @@ const TEXT = {
   done: "Your password is changed and other sessions are signed out.",
 };
 
+const STEPS = [["email", "Enter your email"], ["answers", "Answer your questions"], ["password", "Choose a new password"]];
+
 // The reset token stays in memory only, never in the URL or storage.
 const ForgotPassword = () => {
   const [step, setStep] = useState("email");
@@ -59,6 +61,15 @@ const ForgotPassword = () => {
       headline="Get back to your draft."
       lead="Two security questions, then a new password."
       title="Reset your password"
+      aside={
+        <ol className="mt-10 bg-paper text-ink p-8 shadow-sheet divide-y-2 divide-ink/10">
+          {STEPS.map(([id, label], i) => (
+            <li key={id} aria-current={id === step ? "step" : undefined} className={`py-4 ${id === step ? "font-bold" : ""}`}>
+              {i + 1}. {label}
+            </li>
+          ))}
+        </ol>
+      }
       onSubmit={submit}
     >
       <p className="mt-2 text-sm">{TEXT[step]}</p>
