@@ -13,12 +13,12 @@ import { saveTokens } from "../utils/session";
 
 const COPY = {
   login: {
-    headline: "Pick up where you left off.",
+    headline: "Back to your draft.",
     lead: "Your resumes and their feedback are saved in your account.",
     title: "Sign in",
   },
   register: {
-    headline: "Start with a clean page.",
+    headline: "Start on a clean mat.",
     lead: "Create an account to save your drafts and check them line by line.",
     title: "Create account",
   },
