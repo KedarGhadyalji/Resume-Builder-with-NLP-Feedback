@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 
 export const inputClass =
-  "w-full h-12 rounded-sm bg-white border border-ink/30 px-3 text-base text-ink focus:outline-3 focus:outline-offset-1 focus:outline-ink";
+  "w-full h-14 rounded-none bg-white border-2 border-ink px-4 text-base text-ink focus:outline-3 focus:outline-offset-1 focus:outline-ink";
 
 const Field = ({ label, hint, ...props }) => {
   const id = useId();
